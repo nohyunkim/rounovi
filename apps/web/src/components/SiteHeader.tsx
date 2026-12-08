@@ -9,22 +9,26 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <Link to="/" className="text-lg font-extrabold tracking-tight" aria-label="ROUNOVI 첫 화면">
-          rounovi<span className="text-blue-700">.</span>
-        </Link>
-        <nav aria-label="주 메뉴" className="flex flex-wrap gap-4 text-sm">
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link to="/" className="site-logo" aria-label="ROUNOVI 첫 화면">rounovi<span>.</span></Link>
+        <nav aria-label="주 메뉴" className="site-nav">
           {links.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) => isActive ? 'font-semibold text-blue-700' : 'text-slate-700 hover:text-blue-700'}
-            >
+            <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'site-nav-link is-active' : 'site-nav-link'}>
               {label}
             </NavLink>
           ))}
         </nav>
+        <Link className="header-search" to="/places" aria-label="여행지 검색">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 5 5" />
+          </svg>
+        </Link>
+        <Link className="header-account" to="/auth/login" aria-label="로그인 준비 상태 보기">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <circle cx="12" cy="8" r="3.2" /><path d="M5.8 19.2c.8-3.1 3-4.7 6.2-4.7s5.4 1.6 6.2 4.7" />
+          </svg>
+        </Link>
       </div>
     </header>
   )

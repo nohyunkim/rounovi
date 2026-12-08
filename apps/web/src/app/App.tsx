@@ -9,8 +9,9 @@ function AppLayout() {
     <>
       <SiteHeader />
       <Outlet />
-      <footer className="mx-auto max-w-6xl px-5 py-8 text-xs text-slate-500">
-        ROUNOVI · Phase 0 스캐폴드 · 개인 여행 기능 미구현
+      <footer className="site-footer">
+        <span>© ROUNOVI</span>
+        <span>여행을 더 가깝게, 더 편리하게.</span>
       </footer>
     </>
   )

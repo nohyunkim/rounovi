@@ -1,24 +1,141 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 @import "tailwindcss";
 
 :root {
   font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #0f172a;
-  background: #ffffff;
+  color: #17191d;
+  background: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-body {
-  min-width: 320px;
-  margin: 0;
+body { min-width: 320px; margin: 0; }
+button, a { cursor: pointer; }
+:focus-visible { outline: 3px solid #075fc7; outline-offset: 3px; }
+
+.site-header { position: relative; z-index: 2; background: #fff; border-bottom: 1px solid #edf0f3; }
+.site-header-inner { max-width: 1280px; min-height: 70px; margin: auto; padding: 0 30px; display: flex; align-items: center; gap: 64px; }
+.site-logo { flex: none; color: #111; font-size: 27px; font-weight: 850; line-height: 1; letter-spacing: -.075em; white-space: nowrap; }
+.site-logo span { color: #0763c8; }
+.site-nav { display: flex; align-items: stretch; gap: 34px; min-height: 70px; }
+.site-nav-link { display: flex; align-items: center; position: relative; color: #202227; font-size: 14px; font-weight: 650; white-space: nowrap; transition: color .18s; }
+.site-nav-link:hover, .site-nav-link.is-active { color: #075fc7; }
+.site-nav-link.is-active::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: #075fc7; }
+.header-search, .header-account { width: 34px; height: 34px; display: grid; place-items: center; color: #161b21; border-radius: 50%; transition: background .18s; }
+.header-search { margin-left: auto; }
+.header-account { margin-left: -53px; border: 1px solid #dfe7ed; background: #f3f7fa; }
+.header-search:hover, .header-account:hover { background: #e4f1ff; }
+.header-search svg, .header-account svg { width: 20px; height: 20px; }
+.site-footer { max-width: 1280px; margin: 0 auto; padding: 38px 30px 46px; border-top: 1px solid #e9edf1; color: #7e858d; font-size: 12px; display: flex; gap: 20px; }
+
+.explore-page { max-width: 1280px; margin: 0 auto; }
+.explore-hero { min-height: 430px; background: linear-gradient(90deg, rgba(245,251,255,.9) 0%, rgba(245,251,255,.62) 33%, rgba(245,251,255,0) 62%), url('/images/jeju-hero-islands.jpg') center 57% / cover no-repeat; display: flex; align-items: center; }
+.explore-hero-content { width: 100%; padding: 46px 72px 42px; }
+.explore-hero h1 { margin: 0; color: #0b1621; font-size: clamp(32px, 3.35vw, 49px); line-height: 1.22; letter-spacing: -.06em; font-weight: 800; }
+.explore-hero p { margin: 17px 0 26px; color: #253545; font-size: 15px; line-height: 1.65; font-weight: 500; }
+.travel-search { width: min(100%, 570px); min-height: 56px; padding: 5px 6px 5px 18px; display: flex; align-items: center; gap: 12px; border: 1px solid #e4eaf0; border-radius: 32px; background: #fff; box-shadow: 0 6px 20px rgba(8,42,73,.12); }
+.travel-search-icon { color: #075fc7; flex: none; }
+.travel-search-icon svg { width: 22px; height: 22px; }
+.travel-search input { min-width: 0; flex: 1; outline: none; color: #162537; font-size: 14px; }
+.travel-search input::placeholder { color: #82909d; opacity: 1; }
+.travel-search:focus-within { outline: 3px solid #075fc7; outline-offset: 3px; }
+.travel-search button { min-width: 75px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 24px; color: #fff; background: #0763c8; font-size: 13px; font-weight: 700; transition: background .18s; }
+.travel-search button:hover { background: #004caa; }
+.popular-regions { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.popular-regions > span { margin-right: 4px; color: #172737; font-size: 12px; font-weight: 700; }
+.popular-regions a { padding: 5px 12px; border: 1px solid rgba(255,255,255,.86); border-radius: 18px; background: rgba(255,255,255,.89); color: #22313e; font-size: 12px; font-weight: 650; transition: background .18s, color .18s; }
+.popular-regions a:hover { background: #0763c8; color: #fff; }
+
+.explore-content { padding: 40px 50px 60px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 21px; }
+.section-heading h2 { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 800; letter-spacing: -.045em; }
+.section-heading p { margin: 7px 0 0; color: #69737f; font-size: 12px; }
+.section-more { flex: none; padding: 5px 0; font-size: 13px; font-weight: 650; color: #303942; white-space: nowrap; }
+.section-more span { margin-left: 3px; }
+.section-more:hover { color: #075fc7; text-decoration: underline; text-underline-offset: 4px; }
+.destination-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.destination-card { min-width: 0; display: block; border-radius: 7px; color: inherit; }
+.destination-image-wrap { aspect-ratio: 1.55; overflow: hidden; border-radius: 6px; background: #e6eef5; }
+.destination-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.destination-card:hover img { transform: scale(1.045); }
+.destination-card h3 { margin: 11px 0 3px; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
+.destination-card p { margin: 0; color: #68727b; font-size: 13px; }
+.destination-card:hover h3 { color: #075fc7; }
+
+.feature-banners { margin: 42px 0 43px; padding-bottom: 42px; border-bottom: 1px solid #edf0f3; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.feature-banner { min-height: 190px; padding: 25px 28px; border-radius: 8px; overflow: hidden; position: relative; display: flex; color: #fff; transition: transform .2s, box-shadow .2s; }
+.feature-banner:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(24,41,61,.15); }
+.feature-banner-trip { background: linear-gradient(90deg, rgba(4,28,48,.91), rgba(3,33,57,.5) 48%, rgba(0,0,0,.03)), url('/images/trip-camping.jpg') center 57% / cover no-repeat; }
+.feature-banner-guide { background: #f2f5f7; color: #191e24; }
+.feature-banner-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.feature-banner strong { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+.feature-banner-copy > span:nth-child(2) { margin-top: 10px; font-size: 13px; line-height: 1.55; font-weight: 500; }
+.banner-arrow { width: 29px; height: 29px; margin-top: auto; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #092235; font-size: 18px; line-height: 1; }
+.feature-banner-guide .banner-arrow { background: #fff; }
+.guide-paper { position: absolute; width: 170px; height: 190px; right: 42px; top: 24px; transform: rotate(11deg); border: 1px solid #d8d3c8; border-radius: 5px; background: repeating-linear-gradient(0deg, #f9f6ec 0, #f9f6ec 24px, #e9e2d4 25px, #f9f6ec 26px); box-shadow: 8px 8px 18px rgba(43,51,59,.12); }
+.guide-paper::before { content: ''; position: absolute; top: -7px; left: 13px; right: 13px; height: 16px; background: repeating-linear-gradient(90deg, transparent 0 15px, #9f9488 16px 18px, transparent 19px 26px); }
+.guide-paper span { position: absolute; width: 18px; height: 18px; border: 1px solid #d9d1c4; border-radius: 3px; }
+.guide-paper span:first-child { top: 56px; left: 25px; }
+.guide-paper span:nth-child(2) { top: 56px; left: 62px; }
+.guide-paper span:last-child { top: 56px; left: 99px; }
+
+.events-empty { min-height: 145px; padding: 26px 34px; border: 1px solid #e8edf2; border-radius: 8px; background: #f9fbfd; display: flex; align-items: center; gap: 22px; }
+.events-empty-mark { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #eaf3ff; color: #0763c8; font-size: 23px; }
+.events-empty strong { font-size: 16px; font-weight: 750; }
+.events-empty p { margin: 5px 0 0; color: #66727e; font-size: 13px; }
+.events-empty a { margin-left: auto; color: #075fc7; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.events-empty a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.developer-check { margin-top: 50px; border-top: 1px solid #edf0f3; padding-top: 18px; color: #67727c; font-size: 13px; }
+.developer-check summary { width: fit-content; cursor: pointer; }
+.developer-check summary:hover { color: #075fc7; }
+.developer-check section { margin-top: 14px; }
+
+@media (max-width: 900px) {
+  .site-header-inner { gap: 34px; padding: 0 24px; }
+  .site-nav { gap: 20px; }
+  .header-account { margin-left: -18px; }
+  .explore-hero { min-height: 400px; }
+  .explore-hero-content { padding: 40px 48px; }
+  .explore-content { padding: 36px 32px 52px; }
+  .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
+  .guide-paper { right: 12px; opacity: .55; }
 }
 
-button, a {
-  cursor: pointer;
-}
-
-:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 3px;
+@media (max-width: 600px) {
+  .site-header-inner { min-height: 62px; padding: 0 20px; flex-wrap: wrap; gap: 0; }
+  .site-logo { font-size: 25px; }
+  .header-search { order: 1; margin-right: 12px; }
+  .header-account { order: 1; margin-left: 0; }
+  .site-nav { width: calc(100% + 40px); min-height: 48px; order: 2; margin: 0 -20px; padding: 0 20px; gap: 24px; overflow-x: auto; scrollbar-width: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav-link { font-size: 13px; }
+  .site-footer { padding: 28px 20px 36px; flex-direction: column; gap: 5px; }
+  .explore-hero { min-height: 340px; align-items: flex-end; background: linear-gradient(0deg, rgba(244,250,255,.94), rgba(244,250,255,.77) 60%, rgba(244,250,255,.16)), url('/images/jeju-hero-islands.jpg') 65% 54% / cover no-repeat; }
+  .explore-hero-content { padding: 22px 22px 23px; }
+  .explore-hero h1 { font-size: 34px; }
+  .explore-hero p { margin: 10px 0 16px; font-size: 13px; }
+  .travel-search { min-height: 52px; padding-left: 13px; gap: 8px; }
+  .travel-search input { font-size: 12px; }
+  .travel-search button { min-width: 61px; min-height: 39px; padding: 0 10px; }
+  .popular-regions { margin-top: 13px; gap: 7px; }
+  .popular-regions > span { width: 100%; }
+  .popular-regions a { padding: 4px 10px; }
+  .explore-content { padding: 32px 20px 48px; }
+  .section-heading { gap: 8px; align-items: flex-start; }
+  .section-heading h2 { font-size: 20px; }
+  .section-heading p { max-width: 230px; font-size: 11px; line-height: 1.4; }
+  .section-more { font-size: 12px; }
+  .destination-grid { gap: 22px 12px; }
+  .destination-image-wrap { aspect-ratio: 1.12; }
+  .destination-card h3 { font-size: 15px; }
+  .destination-card p { font-size: 12px; }
+  .feature-banners { margin: 34px 0; padding-bottom: 34px; grid-template-columns: 1fr; gap: 12px; }
+  .feature-banner { min-height: 165px; padding: 21px 23px; }
+  .feature-banner strong { font-size: 19px; }
+  .guide-paper { right: 30px; opacity: .8; }
+  .events-empty { padding: 20px; display: grid; grid-template-columns: 45px 1fr; gap: 12px; }
+  .events-empty-mark { width: 44px; height: 44px; }
+  .events-empty a { grid-column: 2; margin: 0; }
+  .events-empty p { line-height: 1.5; }
 }
