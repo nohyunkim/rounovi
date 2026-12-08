@@ -6,11 +6,14 @@ build-backend = "setuptools.build_meta"
 name = "rounovi-api"
 version = "0.1.0"
 description = "ROUNOVI FastAPI service"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115,<1.0",
   "uvicorn[standard]>=0.30,<1.0",
   "pydantic-settings>=2.5,<3.0",
+  "sqlalchemy>=2.0,<3.0",
+  "psycopg[binary]>=3.2,<4.0",
+  "alembic>=1.14,<2.0",
 ]
 
 [project.optional-dependencies]
@@ -29,7 +32,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

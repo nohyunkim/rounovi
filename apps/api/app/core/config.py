@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_name: str = "ROUNOVI API"
     environment: Literal["local", "test", "production"] = "local"
     cors_origins: str = "http://localhost:5173"
+    database_url: str | None = None
 
     @property
     def allowed_origins(self) -> list[str]:
