@@ -1,0 +1,1 @@
+"""External tourism data adapters."""
