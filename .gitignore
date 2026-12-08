@@ -1,0 +1,35 @@
+# Local credentials — never commit
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# Frontend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Local design references
+docs/design-reference/
