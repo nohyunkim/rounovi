@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, delete, insert, inspect, select
+from sqlalchemy import create_engine, delete, insert, inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.db.models import Favorite, Place, PlaceImage, Region, ShareLink, Trip, TripItem
 from app.db.session import get_engine
+from app.services.catalog import REGIONS, place_from_raw
+from app.services.place_store import store_viewed_place
 
 TABLES = {"regions", "places", "place_images", "trips", "trip_items", "favorites", "share_links"}
 
@@ -35,9 +37,10 @@ def test_postgres_migrations_relationships_and_constraints(monkeypatch) -> None:
     configured_url = get_settings().database_url
     if configured_url:
         configured = make_url(configured_url)
-        if (
-            (parsed_url.host or "localhost", parsed_url.port or 5432, parsed_url.database)
-            == (configured.host or "localhost", configured.port or 5432, configured.database)
+        if (parsed_url.host or "localhost", parsed_url.port or 5432, parsed_url.database) == (
+            configured.host or "localhost",
+            configured.port or 5432,
+            configured.database,
         ):
             pytest.fail("TEST_DATABASE_URL must not point to the configured application database")
 
@@ -51,8 +54,12 @@ def test_postgres_migrations_relationships_and_constraints(monkeypatch) -> None:
     upgraded = False
     try:
         existing = set(inspect(engine).get_table_names())
-        if existing:
+        if existing - {"alembic_version"}:
             pytest.fail("PostgreSQL integration tests require an empty dedicated database")
+        if "alembic_version" in existing:
+            with engine.connect() as connection:
+                if connection.execute(text("SELECT version_num FROM alembic_version")).first():
+                    pytest.fail("PostgreSQL integration tests require an unversioned test database")
 
         command.upgrade(alembic_config, "head")
         upgraded = True
@@ -70,7 +77,7 @@ def test_postgres_migrations_relationships_and_constraints(monkeypatch) -> None:
             region = Region(slug="jeju", name="제주도", legal_region_code="50")
             place = Place(
                 region=region,
-                external_content_id="tour-1",
+                external_content_id="123",
                 name="성산일출봉",
                 category="자연",
                 latitude=33.458000,
@@ -108,6 +115,16 @@ def test_postgres_migrations_relationships_and_constraints(monkeypatch) -> None:
             item_id = trip.items[0].id
             assert session.get(Place, place_id).region.id == region_id
             assert len(session.get(Trip, trip_id).items) == 1
+
+        viewed = place_from_raw({"contentid": "123", "title": "성산일출봉", "lclsSystm1": "NA"})
+        assert viewed is not None
+        assert store_viewed_place(viewed, REGIONS["jeju"]) == place_id
+        assert store_viewed_place(viewed, REGIONS["jeju"]) == place_id
+        with Session(engine) as session:
+            assert (
+                len(session.scalars(select(Place).where(Place.external_content_id == "123")).all())
+                == 1
+            )
 
         with pytest.raises(IntegrityError), engine.begin() as connection:
             connection.execute(insert(Favorite).values(user_id=owner_id, place_id=place_id))

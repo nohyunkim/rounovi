@@ -1,8 +1,12 @@
 import { Outlet, Route, Routes } from 'react-router'
 import { SiteHeader } from '../components/SiteHeader'
 import { ExplorePage } from '../pages/ExplorePage'
+import { EventsPage } from '../pages/EventsPage'
 import { LandingPage } from '../pages/LandingPage'
+import { PlaceDetailPage } from '../pages/PlaceDetailPage'
+import { PlacesPage } from '../pages/PlacesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { RegionPage } from '../pages/RegionPage'
 
 function AppLayout() {
   return (
@@ -27,10 +31,10 @@ export function App() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/places" element={<Stub title="여행지 검색" phase="Phase 3" detail="지역·카테고리·키워드 검색을 연결할 예정입니다." />} />
-        <Route path="/places/:id" element={<Stub title="여행지 상세" phase="Phase 3" detail="관광정보와 사진, 위치를 연결할 예정입니다." />} />
-        <Route path="/regions/:slug" element={<Stub title="지역 상세" phase="Phase 3" detail="지역 소개와 인기 여행지 구성을 원본 시안에 맞춰 구현합니다." />} />
-        <Route path="/events" element={<Stub title="축제·행사" phase="Phase 3" detail="공공데이터로 실제 행사 정보를 제공할 예정입니다." />} />
+        <Route path="/places" element={<PlacesPage />} />
+        <Route path="/places/:id" element={<PlaceDetailPage />} />
+        <Route path="/regions/:slug" element={<RegionPage />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/guides" element={<Stub title="여행 가이드" phase="Phase 3" detail="검증 가능한 여행 팁을 제공할 예정입니다." />} />
         <Route path="/auth/login" element={<Stub title="로그인" phase="Phase 4" detail="Supabase Auth 연결 이후 로그인 기능을 제공합니다." />} />
         <Route path="/auth/signup" element={<Stub title="회원가입" phase="Phase 4" detail="지원되는 인증 방식이 확정된 후 가입 기능을 제공합니다." />} />

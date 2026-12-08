@@ -49,3 +49,13 @@ Phase 0에서는 이 경로들이 각자의 안내 화면을 보여줄 뿐, **�
 - Supabase Auth의 사용자 UUID는 `trips.owner_id`, `favorites.user_id`에 저장합니다. 로컬 PostgreSQL에 `auth.users`가 없으므로 DB 외래키는 두지 않습니다. 후속 인증 계층에서 JWT의 사용자 ID를 검증하고 소유권을 확인해야 합니다.
 - `/api/v1/health`는 프로세스 상태만 확인합니다. `/api/v1/ready`는 `DATABASE_URL`의 PostgreSQL에 `SELECT 1`을 실행하며, 설정 누락이나 연결 오류 시 503을 반환합니다.
 - PostgreSQL 통합 테스트는 `TEST_DATABASE_URL`로 지정한 이름이 `_test`로 끝나는 **비어 있는 전용 DB**에서만 마이그레이션 업그레이드·다운그레이드를 수행합니다.
+
+## Phase 3 관광정보 연동
+
+- FastAPI만 `TOUR_API_SERVICE_KEY`를 사용합니다. 프론트엔드는 `/api/v1/regions`, `/api/v1/categories`, `/api/v1/places`, `/api/v1/places/{content_id}`, `/api/v1/places/{content_id}/images`, `/api/v1/events`를 호출합니다. URL의 `content_id`는 TourAPI의 숫자형 콘텐츠 ID이며 DB의 UUID `places.id`와 다릅니다.
+- 검색은 TourAPI의 법정동 `lDongRegnCd`/`lDongSignguCd`, 신분류 `lclsSystm1`을 사용합니다. `areaCode`, `cat1`~`cat3`는 사용하지 않습니다. 지역 slug와 법정동 코드는 별도로 관리합니다. 정렬은 공식 지원 항목인 제목순·수정일순·생성일순만 제공합니다.
+- 목록 검색은 DB에 저장하지 않습니다. 상세 조회한 장소 중 알려진 지역 코드에 속하는 장소만 `external_content_id` 유니크 조건으로 온디맨드 갱신합니다. DB가 미설정이거나 불가해도 공개 관광정보 조회는 계속 가능합니다. 기존 스키마 변경은 없습니다.
+- 이미지는 개별 `cpyrhtDivCd=Type1`과 HTTPS URL이 확인된 경우에만 표시하고 출처와 공공누리 제1유형을 함께 전달합니다. 유형이 없거나 제3유형인 이미지는 카드 크롭을 피하기 위해 빈 이미지 상태를 사용합니다. 관광지 설명 HTML은 태그와 스크립트를 제거한 텍스트로 전달합니다.
+- 행사 검색은 향후 시작 행사와 최근 90일 내 시작한 행사를 제한된 페이지로 조회한 뒤 실제 시작·종료일로 진행 중·예정을 판정합니다. 90일보다 오래 진행 중인 행사나 조회 페이지 밖의 행사는 누락될 수 있으므로 전체 행사 목록으로 간주하지 않습니다.
+- TourAPI 응답은 HTTP 상태와 본문 `resultCode`를 모두 확인합니다. 호출 제한·타임아웃·형식 오류·빈 결과를 구별하고, 서비스 키를 클라이언트 응답이나 HTTPX 요청 로그에 노출하지 않습니다. 코드 목록만 프로세스 메모리에 10분 보관하며, 실시간 장소 검색·상세·행사 결과는 대량 캐싱하거나 수집하지 않습니다.
+- API 명세와 이미지 조건: [공공데이터포털 국문 관광정보 서비스](https://www.data.go.kr/data/15101578/openapi.do), [공공누리 유형 안내](https://www.copyright.or.kr/gov/nuri/guide/index.do).

@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     environment: Literal["local", "test", "production"] = "local"
     cors_origins: str = "http://localhost:5173"
     database_url: str | None = None
+    tour_api_service_key: str | None = None
+    tour_api_base_url: str = "https://apis.data.go.kr/B551011/KorService2"
+    tour_api_mobile_app: str = "ROUNOVI"
 
     @property
     def allowed_origins(self) -> list[str]:
