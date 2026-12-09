@@ -30,6 +30,7 @@ Thumbs.db
 # Test artifacts
 playwright-report/
 test-results/
+.playwright-mcp/
 
 # Local design references
 docs/design-reference/

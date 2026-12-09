@@ -1,24 +1,24 @@
 import { Outlet, Route, Routes } from 'react-router'
+import { AuthProvider } from '../auth/AuthContext'
+import { FavoritesProvider } from '../auth/FavoritesContext'
+import { AuthCallbackPage, AuthPage } from '../auth/AuthPages'
+import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { SiteHeader } from '../components/SiteHeader'
-import { ExplorePage } from '../pages/ExplorePage'
 import { EventsPage } from '../pages/EventsPage'
+import { ExplorePage } from '../pages/ExplorePage'
 import { LandingPage } from '../pages/LandingPage'
+import { MyFavoritesPage } from '../pages/MyFavoritesPage'
 import { PlaceDetailPage } from '../pages/PlaceDetailPage'
 import { PlacesPage } from '../pages/PlacesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { RegionPage } from '../pages/RegionPage'
 
 function AppLayout() {
-  return (
-    <>
-      <SiteHeader />
-      <Outlet />
-      <footer className="site-footer">
-        <span>© ROUNOVI</span>
-        <span>여행을 더 가깝게, 더 편리하게.</span>
-      </footer>
-    </>
-  )
+  return <>
+    <SiteHeader />
+    <Outlet />
+    <footer className="site-footer"><span>ROUNOVI</span><span>여행을 가깝게, 더 편리하게.</span></footer>
+  </>
 }
 
 function Stub({ title, phase, detail }: { title: string; phase: string; detail: string }) {
@@ -26,25 +26,23 @@ function Stub({ title, phase, detail }: { title: string; phase: string; detail: 
 }
 
 export function App() {
-  return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/places" element={<PlacesPage />} />
-        <Route path="/places/:id" element={<PlaceDetailPage />} />
-        <Route path="/regions/:slug" element={<RegionPage />} />
-        <Route path="/events" element={<EventsPage />} />
-        <Route path="/guides" element={<Stub title="여행 가이드" phase="Phase 3" detail="검증 가능한 여행 팁을 제공할 예정입니다." />} />
-        <Route path="/auth/login" element={<Stub title="로그인" phase="Phase 4" detail="Supabase Auth 연결 이후 로그인 기능을 제공합니다." />} />
-        <Route path="/auth/signup" element={<Stub title="회원가입" phase="Phase 4" detail="지원되는 인증 방식이 확정된 후 가입 기능을 제공합니다." />} />
-        <Route path="/auth/callback" element={<Stub title="인증 처리" phase="Phase 4" detail="OAuth 로그인 콜백은 인증 개발 단계에서 연결합니다." />} />
-        <Route path="/trips/new" element={<Stub title="새 여행 만들기" phase="Phase 5" detail="로그인 및 일정 생성 API 구현 후 활성화합니다." />} />
-        <Route path="/trips/:id" element={<Stub title="여행 일정 편집기" phase="Phase 5" detail="날짜·시간순 타임라인·지도 3열 편집기를 구현합니다." />} />
-        <Route path="/my-trips" element={<Stub title="내 여행" phase="Phase 6" detail="저장한 개인 여행과 즐겨찾기 목록을 구현합니다." />} />
-        <Route path="/share/:token" element={<Stub title="공유 일정" phase="Phase 6" detail="읽기 전용 공개 링크를 구현할 예정입니다." />} />
-        <Route path="*" element={<Stub title="페이지를 찾을 수 없습니다" phase="404" detail="요청한 주소가 존재하지 않습니다." />} />
-      </Route>
-    </Routes>
-  )
+  return <AuthProvider><FavoritesProvider><Routes>
+    <Route element={<AppLayout />}>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route path="/places" element={<PlacesPage />} />
+      <Route path="/places/:id" element={<PlaceDetailPage />} />
+      <Route path="/regions/:slug" element={<RegionPage />} />
+      <Route path="/events" element={<EventsPage />} />
+      <Route path="/guides" element={<Stub title="여행 가이드" phase="Phase 3" detail="검증 가능한 여행 정보와 가이드를 제공합니다." />} />
+      <Route path="/auth/login" element={<AuthPage />} />
+      <Route path="/auth/signup" element={<AuthPage signup />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /></Route>
+      <Route path="/trips/new" element={<Stub title="여행 일정 만들기" phase="Phase 5" detail="여행 일정 기능은 다음 단계에서 제공됩니다." />} />
+      <Route path="/trips/:id" element={<Stub title="여행 일정 편집기" phase="Phase 5" detail="여행 일정 편집 기능은 다음 단계에서 제공됩니다." />} />
+      <Route path="/share/:token" element={<Stub title="공유 일정" phase="Phase 6" detail="공유 일정 기능은 다음 단계에서 제공됩니다." />} />
+      <Route path="*" element={<Stub title="페이지를 찾을 수 없습니다" phase="404" detail="요청한 주소가 존재하지 않습니다." />} />
+    </Route>
+  </Routes></FavoritesProvider></AuthProvider>
 }

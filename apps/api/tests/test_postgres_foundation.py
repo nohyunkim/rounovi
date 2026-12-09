@@ -6,11 +6,13 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import HTTPException
 from sqlalchemy import create_engine, delete, insert, inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.v1.favorites import add_favorite, list_my_favorites, remove_favorite
 from app.core.config import get_settings
 from app.db.models import Favorite, Place, PlaceImage, Region, ShareLink, Trip, TripItem
 from app.db.session import get_engine
@@ -115,6 +117,23 @@ def test_postgres_migrations_relationships_and_constraints(monkeypatch) -> None:
             item_id = trip.items[0].id
             assert session.get(Place, place_id).region.id == region_id
             assert len(session.get(Trip, trip_id).items) == 1
+
+            # Favorites always use the server-validated owner UUID. Repeated PUT
+            # and DELETE remain idempotent, and another owner's rows stay hidden.
+            assert add_favorite(place_id, owner_id, session).place_id == place_id
+            assert add_favorite(place_id, owner_id, session).place_id == place_id
+            assert len(list_my_favorites(owner_id, session)) == 1
+            other_owner = uuid4()
+            assert list_my_favorites(other_owner, session) == []
+            remove_favorite(place_id, other_owner, session)
+            assert len(list_my_favorites(owner_id, session)) == 1
+            remove_favorite(place_id, owner_id, session)
+            remove_favorite(place_id, owner_id, session)
+            assert list_my_favorites(owner_id, session) == []
+            assert add_favorite(place_id, owner_id, session).place_id == place_id
+            with pytest.raises(HTTPException) as missing_place:
+                add_favorite(uuid4(), owner_id, session)
+            assert missing_place.value.status_code == 404
 
         viewed = place_from_raw({"contentid": "123", "title": "성산일출봉", "lclsSystm1": "NA"})
         assert viewed is not None

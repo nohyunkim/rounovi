@@ -86,8 +86,11 @@ export class ApiError extends Error {
   }
 }
 
-async function getJson<T>(path: `/${string}`, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(buildApiUrl(path), { signal })
+async function getJson<T>(path: `/${string}`, signal?: AbortSignal, accessToken?: string): Promise<T> {
+  const response = await fetch(buildApiUrl(path), {
+    signal,
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+  })
   if (!response.ok) {
     let code = 'upstream'
     try {
@@ -128,3 +131,27 @@ export const listEvents = (region?: string, signal?: AbortSignal, pageSize = 12)
   if (region) params.set('region', region)
   return getJson<EventPage>(`/api/v1/events?${params}`, signal)
 }
+
+export interface Favorite {
+  place_id: string
+  external_content_id: string
+  name: string
+  category: string
+  address: string | null
+  created_at: string
+}
+
+export const listFavorites = (accessToken: string) =>
+  getJson<Favorite[]>('/api/v1/me/favorites', undefined, accessToken)
+
+async function favoriteRequest<T>(placeId: string, accessToken: string, method: 'PUT' | 'DELETE'): Promise<T> {
+  const response = await fetch(buildApiUrl(`/api/v1/me/favorites/${encodeURIComponent(placeId)}`), {
+    method,
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) throw new ApiError(response.status, 'favorite')
+  return (response.status === 204 ? undefined : await response.json()) as T
+}
+
+export const putFavorite = (placeId: string, accessToken: string) => favoriteRequest<Favorite>(placeId, accessToken, 'PUT')
+export const deleteFavorite = (placeId: string, accessToken: string) => favoriteRequest<void>(placeId, accessToken, 'DELETE')

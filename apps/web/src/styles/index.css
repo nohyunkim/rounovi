@@ -136,6 +136,39 @@ button, a { cursor: pointer; }
 .detail-usage dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .detail-usage dl > div { display: grid; gap: 5px; font-size: 13px; }
 .source-note { margin-top: 45px; color: #7b858e; font-size: 11px; }
+.destination-card-item { min-width: 0; position: relative; }
+.favorite-button { width: 38px; height: 38px; display: inline-grid; place-items: center; border: 1px solid rgba(18, 43, 66, .12); border-radius: 50%; background: rgba(255,255,255,.96); color: #435260; box-shadow: 0 2px 8px rgba(8,42,73,.12); cursor: pointer; transition: color .16s, background .16s, transform .16s; }
+.favorite-button:hover { color: #075fc7; transform: translateY(-1px); }
+.favorite-button:focus-visible { outline: 3px solid #075fc7; outline-offset: 3px; }
+.favorite-button svg { width: 19px; height: 19px; }
+.favorite-button.is-favorite { color: #075fc7; }
+.card-favorite-button { position: absolute; top: 10px; right: 10px; }
+.detail-favorite-button { margin-top: 22px; }
+.detail-favorite-button::after { content: '즐겨찾기'; margin-left: 8px; font-size: 13px; font-weight: 650; }
+.header-signout { padding: 5px 8px; border: 0; background: transparent; color: #586675; font: inherit; font-size: 12px; cursor: pointer; }
+.header-signout:hover { color: #075fc7; }
+.auth-page { min-height: 70vh; padding: 56px 20px 80px; display: grid; place-items: center; }
+.auth-panel { width: min(100%, 430px); padding: 40px; border: 1px solid #e6edf2; border-radius: 9px; background: #fff; box-shadow: 0 10px 34px rgba(8,42,73,.07); text-align: center; }
+.auth-logo { display: inline-block; margin-bottom: 22px; }
+.auth-panel h1 { margin: 0; font-size: 26px; letter-spacing: -.04em; }
+.auth-panel > p { color: #66727e; font-size: 14px; line-height: 1.7; }
+.google-auth-button { width: 100%; min-height: 50px; margin-top: 18px; padding: 0 18px; display: flex; justify-content: center; align-items: center; gap: 12px; border: 1px solid #dce4eb; border-radius: 6px; background: #fff; color: #263645; font: inherit; font-weight: 650; cursor: pointer; }
+.google-auth-button:hover:not(:disabled) { background: #f6f9fc; border-color: #9eb8d1; }
+.google-auth-button:focus-visible, .auth-back-link:focus-visible, .header-signout:focus-visible { outline: 3px solid #075fc7; outline-offset: 3px; }
+.google-auth-button:disabled { opacity: .55; cursor: not-allowed; }
+.google-auth-button > span { color: #4285f4; font-size: 18px; font-weight: 800; }
+.auth-terms { margin-top: 20px; font-size: 11px !important; }
+.auth-notice, .auth-error { padding: 10px 12px; border-radius: 6px; background: #f4f8fc; color: #46596b !important; }
+.auth-error { background: #fff3f2; color: #9b3028 !important; }
+.auth-back-link { display: inline-block; margin-top: 14px; color: #075fc7; font-size: 13px; font-weight: 650; }
+.favorite-list { border-top: 1px solid #e7edf2; }
+.favorite-row { min-height: 82px; padding: 16px 4px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #e7edf2; }
+.favorite-row h3 { margin: 0 0 5px; font-size: 16px; }
+.favorite-row h3 a { color: inherit; text-decoration: none; }
+.favorite-row h3 a:hover { color: #075fc7; }
+.favorite-row p { margin: 0; color: #68727b; font-size: 12px; }
+.favorite-remove { flex: none; padding: 8px 12px; border: 1px solid #dce6ef; border-radius: 6px; background: #fff; color: #52616f; cursor: pointer; }
+.favorite-remove:hover { border-color: #075fc7; color: #075fc7; }
 
 @media (max-width: 900px) {
   .site-header-inner { gap: 34px; padding: 0 24px; }
@@ -193,4 +226,8 @@ button, a { cursor: pointer; }
   .place-detail-layout { grid-template-columns: 1fr; gap: 20px; }
   .place-detail-copy h1 { font-size: 26px; }
   .detail-usage dl { grid-template-columns: 1fr; }
+  .auth-page { padding: 30px 20px 50px; }
+  .auth-panel { padding: 30px 22px; }
+  .header-signout { padding: 5px; font-size: 11px; }
+  .favorite-row { align-items: flex-start; }
 }
