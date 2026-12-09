@@ -30,18 +30,19 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: rounovi
-          POSTGRES_PASSWORD: test-only-password
-          POSTGRES_DB: rounovi_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-admin-only
+          POSTGRES_DB: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U rounovi -d rounovi_test"
+          --health-cmd "pg_isready -U postgres -d postgres"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://rounovi:test-only-password@localhost:5432/rounovi_test
+      TEST_DB_EXPECTED_USER: rounovi_test_runner
+      TEST_DB_EXPECTED_SERVER_PORT: '5432'
       REQUIRE_POSTGRES_TESTS: '1'
     defaults:
       run:
@@ -52,5 +53,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e '.[dev]'
+      - name: Provision restricted disposable PostgreSQL role
+        env:
+          PGPASSWORD: ci-admin-only
+        run: |
+          test_password=$(openssl rand -hex 24)
+          echo "::add-mask::$test_password"
+          printf "CREATE ROLE rounovi_test_runner LOGIN PASSWORD '%s' NOSUPERUSER NOCREATEDB NOCREATEROLE;\n" "$test_password" | psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE rounovi_test OWNER rounovi_test_runner"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE rounovi_dev"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "REVOKE CONNECT ON DATABASE rounovi_dev FROM PUBLIC"
+          address=$(psql -h localhost -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c "SELECT host(inet_server_addr())")
+          echo "TEST_DATABASE_URL=postgresql+psycopg://rounovi_test_runner:$test_password@localhost:5432/rounovi_test" >> "$GITHUB_ENV"
+          echo "TEST_DB_EXPECTED_SERVER_ADDR=$address" >> "$GITHUB_ENV"
       - run: python -m ruff check .
       - run: python -m pytest -q

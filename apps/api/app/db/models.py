@@ -95,7 +95,7 @@ class Trip(Base):
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     # Supabase Auth UUID is validated by the future auth layer; no local auth.users FK.
     owner_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), index=True)
-    region_id: Mapped[UUID] = mapped_column(
+    region_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("regions.id", ondelete="RESTRICT"), index=True
     )
     title: Mapped[str] = mapped_column(String(200))
@@ -108,7 +108,7 @@ class Trip(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-    region: Mapped[Region] = relationship(back_populates="trips")
+    region: Mapped[Region | None] = relationship(back_populates="trips")
     items: Mapped[list["TripItem"]] = relationship(back_populates="trip", passive_deletes=True)
     share_links: Mapped[list["ShareLink"]] = relationship(
         back_populates="trip", passive_deletes=True

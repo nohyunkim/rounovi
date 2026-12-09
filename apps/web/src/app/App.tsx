@@ -8,6 +8,8 @@ import { EventsPage } from '../pages/EventsPage'
 import { ExplorePage } from '../pages/ExplorePage'
 import { LandingPage } from '../pages/LandingPage'
 import { MyFavoritesPage } from '../pages/MyFavoritesPage'
+import { NewTripPage } from '../pages/NewTripPage'
+import { TripEditorPage } from '../pages/TripEditorPage'
 import { PlaceDetailPage } from '../pages/PlaceDetailPage'
 import { PlacesPage } from '../pages/PlacesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
@@ -38,9 +40,7 @@ export function App() {
       <Route path="/auth/login" element={<AuthPage />} />
       <Route path="/auth/signup" element={<AuthPage signup />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
-      <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /></Route>
-      <Route path="/trips/new" element={<Stub title="여행 일정 만들기" phase="Phase 5" detail="여행 일정 기능은 다음 단계에서 제공됩니다." />} />
-      <Route path="/trips/:id" element={<Stub title="여행 일정 편집기" phase="Phase 5" detail="여행 일정 편집 기능은 다음 단계에서 제공됩니다." />} />
+      <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /><Route path="/trips/new" element={<NewTripPage />} /><Route path="/trips/:id" element={<TripEditorPage />} /></Route>
       <Route path="/share/:token" element={<Stub title="공유 일정" phase="Phase 6" detail="공유 일정 기능은 다음 단계에서 제공됩니다." />} />
       <Route path="*" element={<Stub title="페이지를 찾을 수 없습니다" phase="404" detail="요청한 주소가 존재하지 않습니다." />} />
     </Route>
