@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { Link, useParams } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import { useFavorites } from '../auth/FavoritesContext'
+import { TripMap } from '../components/TripMap'
+import { ApiError, getPlace, listPlaces, type Place } from '../lib/api'
+import { addTripItem, deleteTripItem, getTrip, orderTripItems, updateTrip, type Trip } from '../lib/trips'
+
+function daysBetween(start: string, end: string): string[] {
+  const days: string[] = []
+  const cursor = new Date(`${start}T12:00:00Z`)
+  const last = new Date(`${end}T12:00:00Z`)
+  while (cursor <= last && days.length < 62) {
+    days.push(cursor.toISOString().slice(0, 10))
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+  }
+  return days
+}
+function dateLabel(day: string) { return new Intl.DateTimeFormat('ko-KR', { month: '2-digit', day: '2-digit', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)) }
+const categoryLabels: Record<string, string> = { NA: '자연관광', HS: '역사관광', VE: '문화관광', EX: '체험관광', LS: '레저스포츠', FD: '음식', AC: '숙박', SH: '쇼핑', EV: '축제·행사' }
+
+export function TripEditorPage() {
+  const { id = '' } = useParams()
+  const { session } = useAuth()
+  const { favorites } = useFavorites()
+  const [trip, setTrip] = useState<Trip | null>(null)
+  const [day, setDay] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
+  const [keyword, setKeyword] = useState('')
+  const [results, setResults] = useState<Place[]>([])
+  const [searching, setSearching] = useState(false)
+  const [searchDone, setSearchDone] = useState(false)
+  const [source, setSource] = useState<'search' | 'favorites'>('search')
+  const [editing, setEditing] = useState(false)
+  const [title, setTitle] = useState('')
+  const [start, setStart] = useState('')
+  const [end, setEnd] = useState('')
+  const dragId = useRef<string | null>(null)
+  const token = session?.access_token ?? ''
+
+  const refresh = useCallback(async () => {
+    if (!token || !id) return
+    setLoading(true); setError('')
+    try {
+      const data = await getTrip(id, token)
+      setTrip(data); setDay(previous => previous && previous >= data.start_date && previous <= data.end_date ? previous : data.start_date)
+      setTitle(data.title); setStart(data.start_date); setEnd(data.end_date)
+    } catch (cause) { setError(cause instanceof ApiError && cause.status === 401 ? '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.' : '여행을 불러오지 못했습니다. 주소와 로그인 상태를 확인해 주세요.') }
+    finally { setLoading(false) }
+  }, [id, token])
+  useEffect(() => { void refresh() }, [refresh])
+  const dates = trip ? daysBetween(trip.start_date, trip.end_date) : []
+  const items = trip?.items.filter(item => item.visit_date === day).sort((a, b) => a.sort_order - b.sort_order) ?? []
+  const selected = items.find(item => item.id === selectedId) ?? null
+  const selectItem = useCallback((itemId: string) => setSelectedId(itemId), [])
+
+  async function save(action: () => Promise<Trip>, success: string, optimistic?: Trip) {
+    if (busyRef.current) return
+    busyRef.current = true; setBusy(true); setError(''); setNotice('저장 중…')
+    const previous = trip
+    if (optimistic) setTrip(optimistic)
+    try { setTrip(await action()); setNotice(success) }
+    catch (cause) { if (previous) setTrip(previous); setError(cause instanceof ApiError && cause.status === 401 ? '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.' : '저장하지 못했습니다. 다시 시도해 주세요.'); setNotice('') }
+    finally { busyRef.current = false; setBusy(false) }
+  }
+
+  async function search(event: FormEvent) {
+    event.preventDefault()
+    if (!keyword.trim()) return
+    setSearching(true); setSearchDone(false); setError('')
+    try { setResults((await listPlaces({ keyword: keyword.trim(), page_size: 12 })).items); setSearchDone(true) }
+    catch { setError('관광지 검색에 실패했습니다. 다시 시도해 주세요.') }
+    finally { setSearching(false) }
+  }
+  async function addPlace(place: Place | { db_id: string; content_id: string }) {
+    if (!trip || busyRef.current) return
+    const targetDay = day
+    const placeId = place.db_id || (await getPlace(place.content_id).then(detail => detail.db_id).catch(() => null))
+    if (!placeId) { setError('관광지를 저장할 수 없습니다. 잠시 후 다시 시도해 주세요.'); return }
+    await save(() => addTripItem(trip.id, placeId, targetDay, token), '장소를 추가했습니다.')
+  }
+  function reorder(from: string, to: string) {
+    if (!trip || from === to || busyRef.current) return
+    const fromIndex = items.findIndex(item => item.id === from)
+    const toIndex = items.findIndex(item => item.id === to)
+    if (fromIndex < 0 || toIndex < 0) return
+    const reordered = [...items]
+    reordered.splice(toIndex, 0, reordered.splice(fromIndex, 1)[0])
+    const ids = reordered.map(item => item.id)
+    const optimistic = { ...trip, items: [...trip.items.filter(item => item.visit_date !== day), ...reordered.map((item, index) => ({ ...item, sort_order: index }))] }
+    void save(() => orderTripItems(trip.id, day, ids, token), '순서를 저장했습니다.', optimistic)
+  }
+  function pointerDrop(event: PointerEvent<HTMLButtonElement>) {
+    const from = dragId.current
+    dragId.current = null
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-item-id]')?.getAttribute('data-item-id')
+    if (from && target) reorder(from, target)
+  }
+  if (loading) return <main className="catalog-page"><p className="data-message" role="status">여행을 불러오고 있습니다.</p></main>
+  if (!trip) return <main className="catalog-page"><p className="data-message" role="alert">{error || '여행을 찾을 수 없습니다.'} <button onClick={() => void refresh()}>다시 시도</button></p><Link to="/my-trips">내 여행</Link></main>
+  return <main className="trip-editor">
+    <Link className="back-link" to="/my-trips">‹ 내 여행</Link>
+    <div className="trip-editor-heading"><div><span className="trip-eyebrow">여행 일정 만들기</span><h1>{trip.title} <button className="trip-edit-title" onClick={() => setEditing(!editing)} aria-label="여행 정보 수정">✎</button></h1><p>{trip.start_date} ~ {trip.end_date}</p></div></div>
+    {editing && <form className="trip-edit-form" onSubmit={event => { event.preventDefault(); if (start > end) { setError('종료 날짜는 시작 날짜 이후여야 합니다.'); return } void save(() => updateTrip(trip.id, { title: title.trim(), start_date: start, end_date: end }, token), '여행 정보를 저장했습니다.'); setEditing(false) }}>
+      <label>여행명<input value={title} onChange={e => setTitle(e.target.value)} maxLength={200} required /></label><label>시작일<input type="date" value={start} onChange={e => setStart(e.target.value)} required /></label><label>종료일<input type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} required /></label><button disabled={busy} className="trip-primary">저장</button></form>}
+    {error && <p className="trip-feedback error" role="alert">{error}</p>}{notice && <p className="trip-feedback" role="status">{notice}</p>}
+    <div className="trip-columns">
+      <aside className="trip-days"><h2>여행 날짜</h2><p>{dates.length}일 일정</p>{dates.map((date, index) => <button key={date} className={day === date ? 'active' : ''} onClick={() => { setDay(date); setSelectedId(null) }}><strong>{index + 1}일차</strong><span>{dateLabel(date)}</span><small>{trip.items.filter(item => item.visit_date === date).length}곳</small></button>)}</aside>
+      <section className="trip-timeline"><div className="trip-panel-head"><h2>{dates.indexOf(day) + 1}일차 <small>{dateLabel(day)}</small></h2><span>{items.length}개 장소</span></div>
+        {items.length === 0 ? <p className="trip-empty">아직 등록한 장소가 없습니다.<br />검색이나 즐겨찾기에서 추가해 보세요.</p> : <ol className="trip-item-list">{items.map((item, index) => <li key={item.id} data-item-id={item.id} className={selectedId === item.id ? 'selected' : ''}>
+          <button className="trip-order-handle" type="button" aria-label={`${item.name} 드래그하여 순서 변경`} onPointerDown={event => { dragId.current = item.id; event.currentTarget.setPointerCapture(event.pointerId) }} onPointerUp={pointerDrop} onPointerCancel={() => { dragId.current = null }}>☰</button>
+          <button className="trip-item-main" onClick={() => setSelectedId(item.id)}><b>{index + 1}</b><span><strong>{item.name}</strong><small>{categoryLabels[item.category ?? ''] || item.category || '관광지'}{item.address ? ` · ${item.address}` : ''}</small></span></button>
+          <div className="trip-item-actions"><button disabled={busy || index === 0} onClick={() => reorder(item.id, items[index - 1].id)} aria-label={`${item.name} 위로 이동`}>↑</button><button disabled={busy || index === items.length - 1} onClick={() => reorder(item.id, items[index + 1].id)} aria-label={`${item.name} 아래로 이동`}>↓</button><button disabled={busy} onClick={() => void save(() => deleteTripItem(trip.id, item.id, token), '장소를 삭제했습니다.')} aria-label={`${item.name} 삭제`}>×</button></div>
+        </li>)}</ol>}
+        <div className="trip-add"><h3>장소 추가</h3><div className="trip-source-tabs"><button className={source === 'search' ? 'active' : ''} onClick={() => setSource('search')}>관광지 검색</button><button className={source === 'favorites' ? 'active' : ''} onClick={() => setSource('favorites')}>즐겨찾기</button></div>
+          {source === 'search' ? <><form onSubmit={search} className="trip-search"><input value={keyword} onChange={e => setKeyword(e.target.value)} placeholder="관광지 이름 검색" aria-label="관광지 이름" /><button disabled={searching}>{searching ? '검색 중…' : '검색'}</button></form>{searchDone && results.length === 0 && <p>검색 결과가 없습니다.</p>}{results.map(place => <div className="trip-result" key={place.content_id}><span><strong>{place.name}</strong><small>{place.address || place.category}</small></span><button disabled={busy || items.some(item => item.external_content_id === place.content_id)} onClick={() => void addPlace(place)}>추가</button></div>)}</> : favorites.length ? favorites.map(place => <div className="trip-result" key={place.place_id}><span><strong>{place.name}</strong><small>{place.address || place.category}</small></span><button disabled={busy || items.some(item => item.place_id === place.place_id)} onClick={() => void addPlace({ db_id: place.place_id, content_id: place.external_content_id })}>추가</button></div>) : <p>저장한 즐겨찾기가 없습니다. <Link to="/explore">여행지 탐색</Link></p>}
+        </div>
+      </section>
+      <aside className="trip-detail"><TripMap items={items} selectedId={selectedId} onSelect={selectItem} />{selected ? <div className="trip-place-detail"><h2>{selected.name}</h2><p>{categoryLabels[selected.category ?? ''] || selected.category || '관광지'}{selected.address ? ` · ${selected.address}` : ''}</p>{selected.description && <p>{selected.description}</p>}{selected.external_content_id && <Link to={`/places/${selected.external_content_id}`}>관광지 상세 보기 →</Link>}</div> : <div className="trip-place-detail"><h2>장소 정보</h2><p>일정 항목이나 지도 마커를 선택해 주세요.</p></div>}</aside>
+    </div>
+  </main>
+}

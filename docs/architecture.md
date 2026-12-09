@@ -48,7 +48,7 @@ Phase 0에서는 이 경로들이 각자의 안내 화면을 보여줄 뿐, **�
 - `place_images`, `favorites`는 장소 삭제 시 함께 삭제합니다. `trip_items`, `share_links`는 여행 삭제 시 함께 삭제합니다.
 - Supabase Auth의 사용자 UUID는 `trips.owner_id`, `favorites.user_id`에 저장합니다. 로컬 PostgreSQL에 `auth.users`가 없으므로 DB 외래키는 두지 않습니다. 후속 인증 계층에서 JWT의 사용자 ID를 검증하고 소유권을 확인해야 합니다.
 - `/api/v1/health`는 프로세스 상태만 확인합니다. `/api/v1/ready`는 `DATABASE_URL`의 PostgreSQL에 `SELECT 1`을 실행하며, 설정 누락이나 연결 오류 시 503을 반환합니다.
-- PostgreSQL 통합 테스트는 `TEST_DATABASE_URL`로 지정한 이름이 `_test`로 끝나는 **비어 있는 전용 DB**에서만 마이그레이션 업그레이드·다운그레이드를 수행합니다.
+- PostgreSQL 통합 테스트는 개발 인스턴스와 분리된 `rounovi_test` DB와 제한된 전용 계정에서만 실행합니다. 실제 연결의 DB명·계정·서버 주소·포트·개발 DB 접속 불가 여부와 기존 객체 부재를 확인한 뒤, 같은 Connection을 Alembic upgrade/downgrade에 전달합니다. 조건이 없으면 로컬 테스트를 건너뜁니다.
 
 ## Phase 3 관광정보 연동
 
