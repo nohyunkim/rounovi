@@ -10,6 +10,7 @@ import { LandingPage } from '../pages/LandingPage'
 import { MyFavoritesPage } from '../pages/MyFavoritesPage'
 import { NewTripPage } from '../pages/NewTripPage'
 import { TripEditorPage } from '../pages/TripEditorPage'
+import { SharedTripPage } from '../pages/SharedTripPage'
 import { PlaceDetailPage } from '../pages/PlaceDetailPage'
 import { PlacesPage } from '../pages/PlacesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
@@ -41,7 +42,8 @@ export function App() {
       <Route path="/auth/signup" element={<AuthPage signup />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /><Route path="/trips/new" element={<NewTripPage />} /><Route path="/trips/:id" element={<TripEditorPage />} /></Route>
-      <Route path="/share/:token" element={<Stub title="공유 일정" phase="Phase 6" detail="공유 일정 기능은 다음 단계에서 제공됩니다." />} />
+      <Route path="/share/:token" element={<SharedTripPage />} />
+      <Route path="/share" element={<SharedTripPage />} />
       <Route path="*" element={<Stub title="페이지를 찾을 수 없습니다" phase="404" detail="요청한 주소가 존재하지 않습니다." />} />
     </Route>
   </Routes></FavoritesProvider></AuthProvider>

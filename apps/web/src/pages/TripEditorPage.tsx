@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { useFavorites } from '../auth/FavoritesContext'
 import { TripMap } from '../components/TripMap'
+import { TripSharingControls } from '../components/TripSharingControls'
 import { ApiError, getPlace, listPlaces, type Place } from '../lib/api'
 import { addTripItem, deleteTripItem, getTrip, orderTripItems, updateTrip, type Trip } from '../lib/trips'
 
@@ -106,6 +107,7 @@ export function TripEditorPage() {
   return <main className="trip-editor">
     <Link className="back-link" to="/my-trips">‹ 내 여행</Link>
     <div className="trip-editor-heading"><div><span className="trip-eyebrow">여행 일정 만들기</span><h1>{trip.title} <button className="trip-edit-title" onClick={() => setEditing(!editing)} aria-label="여행 정보 수정">✎</button></h1><p>{trip.start_date} ~ {trip.end_date}</p></div></div>
+    <TripSharingControls trip={trip} accessToken={token} />
     {editing && <form className="trip-edit-form" onSubmit={event => { event.preventDefault(); if (start > end) { setError('종료 날짜는 시작 날짜 이후여야 합니다.'); return } void save(() => updateTrip(trip.id, { title: title.trim(), start_date: start, end_date: end }, token), '여행 정보를 저장했습니다.'); setEditing(false) }}>
       <label>여행명<input value={title} onChange={e => setTitle(e.target.value)} maxLength={200} required /></label><label>시작일<input type="date" value={start} onChange={e => setStart(e.target.value)} required /></label><label>종료일<input type="date" value={end} min={start} onChange={e => setEnd(e.target.value)} required /></label><button disabled={busy} className="trip-primary">저장</button></form>}
     {error && <p className="trip-feedback error" role="alert">{error}</p>}{notice && <p className="trip-feedback" role="status">{notice}</p>}
