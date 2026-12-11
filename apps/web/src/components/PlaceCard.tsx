@@ -4,12 +4,12 @@ import { FavoriteButton } from './FavoriteButton'
 import { TourismPhoto } from './TourismPhoto'
 
 export function PlaceCard({ place }: { place: Place }) {
-  return <article className="destination-card-item">
+  return <article className={`destination-card-item${place.image ? '' : ' is-text-only'}`}>
     <Link className="destination-card" to={`/places/${place.content_id}`}>
-      <div className="destination-image-wrap"><TourismPhoto image={place.image} alt={place.name} /></div>
-      <h3>{place.name}</h3>
-      <p>{place.category_name || place.address || '관광 정보'}</p>
-      {place.image && <small className="image-credit">{place.image.credit} · {place.image.license_type}</small>}
+      {place.image ? <><div className="destination-image-wrap"><TourismPhoto image={place.image} alt={place.name} /></div>
+        <h3>{place.name}</h3><p>{place.category_name || place.address || '관광 정보'}</p>
+        <small className="image-credit">{place.image.credit} · {place.image.license_type}</small></>
+        : <div className="destination-no-photo"><small>{place.category_name || '관광 정보'}</small><h3>{place.name}</h3><p>{place.address || '주소 정보가 제공되지 않았습니다.'}</p></div>}
     </Link>
     <FavoriteButton place={place} className="card-favorite-button" />
   </article>
