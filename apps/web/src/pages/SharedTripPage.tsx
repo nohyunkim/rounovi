@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { TripMap } from '../components/TripMap'
+import { SharedTripItems } from '../components/SharedTripItems'
 import { ApiError } from '../lib/api'
 import { getPublicTrip, type PublicTrip, type TripItem } from '../lib/trips'
 
@@ -40,7 +41,7 @@ export function SharedTripPage() {
     <div className="trip-columns">
       <nav className="trip-days" aria-label="여행 날짜"><h2>여행 날짜</h2><p>{dates.length}일 일정</p>{dates.map((date, index) => <button key={date} className={day === date ? 'active' : ''} onClick={() => { setDay(date); setSelectedId(null) }}><strong>Day {index + 1}</strong><span>{date}</span><small>{trip.items.filter(item => item.visit_date === date).length}곳</small></button>)}</nav>
       <section className="trip-timeline"><div className="trip-panel-head"><h2>Day {dates.indexOf(day) + 1} <small>{day}</small></h2><span>{items.length}개 장소</span></div>
-        {!items.length ? <p className="trip-empty">이 날짜에는 등록된 장소가 없습니다.</p> : <ol className="trip-item-list">{items.map((item, index) => <li key={item.id} className={selectedId === item.id ? 'selected' : ''}><button className="trip-item-main" onClick={() => setSelectedId(item.id)}><b>{index + 1}</b><span><strong>{item.name}</strong><small>{item.category || '관광지'}{item.address ? ` · ${item.address}` : ''}</small></span></button>{item.image_url && <figure className="shared-place-image"><img src={item.image_url} alt={item.name} loading="lazy" referrerPolicy="no-referrer" />{item.image_credit && <figcaption>{item.image_credit}</figcaption>}</figure>}{item.description && <p className="shared-place-description">{item.description}</p>}</li>)}</ol>}
+        {!items.length ? <p className="trip-empty">이 날짜에는 등록된 장소가 없습니다.</p> : <SharedTripItems items={items} selectedId={selectedId} onSelect={setSelectedId} />}
       </section>
       <aside className="trip-detail"><TripMap items={mapItems} selectedId={selectedId} onSelect={setSelectedId} /><div className="trip-place-detail"><h2>일정 지도</h2><p>장소를 선택하면 지도 위치를 확인할 수 있습니다.</p></div></aside>
     </div>

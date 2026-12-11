@@ -23,6 +23,14 @@ const checklist = [
   '날씨에 맞는 옷과 상비약 준비하기',
 ]
 
+export function GuidePlaceEntry({ place, index, themeLabel }: { place: Place; index: number; themeLabel: string }) {
+  return <article className={`guide-place${place.image ? ' has-photo' : ' no-photo'}`}>
+    <span className="guide-place-index">{String(index + 1).padStart(2, '0')}</span>
+    {place.image ? <Link className="guide-place-photo" to={`/places/${place.content_id}`}><TourismPhoto image={place.image} alt={place.name} /></Link> : <span className="guide-place-photo-empty" aria-hidden="true">{place.category_name || themeLabel}</span>}
+    <div className="guide-place-copy"><small>{place.category_name || themeLabel}{place.address ? ` · ${place.address.split(' ').slice(0, 2).join(' ')}` : ''}</small><h3><Link to={`/places/${place.content_id}`}>{place.name}</Link></h3><p>{place.description || place.address || '장소 상세에서 위치와 이용 정보를 확인하세요.'}</p><Link className="guide-place-link" to={`/places/${place.content_id}`}>장소 정보 보기 <span aria-hidden="true">↗</span></Link></div>
+  </article>
+}
+
 export function GuidesPage() {
   const [theme, setTheme] = useState('NA')
   const [places, setPlaces] = useState<Place[]>([])
@@ -73,11 +81,7 @@ export function GuidesPage() {
         <p className="guide-theme-description">{activeTheme.description}</p>
         {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 불러오는 중입니다." />}
         {state === 'error' && <ContentState kind="error" title="여행지 정보를 불러오지 못했습니다." description="잠시 후 다시 시도해 주세요." onRetry={() => setRetry(value => value + 1)} />}
-        {state === 'ready' && (places.length ? <div className="guide-place-list">{places.slice(0, 6).map((place, index) => <article className="guide-place" key={place.content_id}>
-          <span className="guide-place-index">{String(index + 1).padStart(2, '0')}</span>
-          {place.image && <Link className="guide-place-photo" to={`/places/${place.content_id}`}><TourismPhoto image={place.image} alt={place.name} /></Link>}
-          <div className="guide-place-copy"><small>{place.category_name || activeTheme.label}{place.address ? ` · ${place.address.split(' ').slice(0, 2).join(' ')}` : ''}</small><h3><Link to={`/places/${place.content_id}`}>{place.name}</Link></h3><p>{place.description || place.address || '장소 상세에서 위치와 이용 정보를 확인하세요.'}</p><Link className="guide-place-link" to={`/places/${place.content_id}`}>장소 정보 보기 <span aria-hidden="true">↗</span></Link></div>
-        </article>)}</div> : <ContentState kind="empty" title="이 테마의 여행지 정보가 없습니다." description="다른 테마를 선택하거나 전체 여행지를 살펴보세요." />)}
+        {state === 'ready' && (places.length ? <div className="guide-place-list">{places.slice(0, 6).map((place, index) => <GuidePlaceEntry key={place.content_id} place={place} index={index} themeLabel={activeTheme.label} />)}</div> : <ContentState kind="empty" title="이 테마의 여행지 정보가 없습니다." description="다른 테마를 선택하거나 전체 여행지를 살펴보세요." />)}
       </div>
       <Link className="ui-text-link guide-all-places" to={`/places?category=${theme}`}>이 테마의 여행지 더 보기 <span aria-hidden="true">↗</span></Link>
     </section>
