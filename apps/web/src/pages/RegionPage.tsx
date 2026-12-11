@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { PlaceCard } from '../components/PlaceCard'
+import { ContentState } from '../components/ContentState'
 import { getRegion, listPlaces, type Place, type Region } from '../lib/api'
 
 export function RegionPage() {
@@ -19,12 +20,12 @@ export function RegionPage() {
   }, [slug, retry])
   return <main className="catalog-page region-page">
     <Link className="back-link" to="/places">← 여행지 탐색</Link>
-    {state === 'loading' && <p className="data-message" role="status">지역 정보를 불러오는 중입니다.</p>}
-    {state === 'error' && <div className="data-message" role="alert">지역 정보를 불러오지 못했습니다. <button type="button" onClick={() => setRetry(retry + 1)}>다시 시도</button></div>}
+    {state === 'loading' && <ContentState kind="loading" variant="detail" title="지역 정보를 불러오는 중입니다." />}
+    {state === 'error' && <ContentState kind="error" title="지역 정보를 불러오지 못했습니다." onRetry={() => { setState('loading'); setRetry(value => value + 1) }} />}
     {state === 'ready' && region && <>
       <header className="region-heading"><span>여행지 탐색</span><h1>{region.name}</h1><p>{region.introduction}</p><small>지역 소개: ROUNOVI · 법정동 코드: 한국관광공사</small></header>
       <div className="section-heading"><div><h2>{region.name}의 여행지</h2><p>장소 정보: 한국관광공사 TourAPI</p></div><Link className="section-more" to={`/places?region=${slug}`}>전체보기 →</Link></div>
-      {places.length ? <div className="destination-grid">{places.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <p className="data-message">현재 표시할 관광지가 없습니다.</p>}
+      {places.length ? <div className="destination-grid">{places.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <ContentState kind="empty" title="현재 표시할 관광지가 없습니다." />}
     </>}
   </main>
 }

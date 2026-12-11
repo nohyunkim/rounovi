@@ -10,9 +10,10 @@ export function TripMap({ items, selectedId, onSelect }: { items: TripItem[]; se
   useEffect(() => {
     if (!node.current || map.current) return
     const instance = L.map(node.current, { scrollWheelZoom: false }).setView([36.3, 127.8], 7)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       maxZoom: 19,
+      referrerPolicy: 'origin',
     }).addTo(instance)
     map.current = instance
     layer.current = L.layerGroup().addTo(instance)

@@ -1,8 +1,8 @@
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 @import "tailwindcss";
 
 :root {
-  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #17191d;
   background: #fff;
   font-synthesis: none;
@@ -28,6 +28,8 @@ button, a { cursor: pointer; }
 .header-search:hover, .header-account:hover { background: #e4f1ff; }
 .header-search svg, .header-account svg { width: 20px; height: 20px; }
 .site-footer { max-width: 1280px; margin: 0 auto; padding: 38px 30px 46px; border-top: 1px solid #e9edf1; color: #7e858d; font-size: 12px; display: flex; gap: 20px; }
+.site-menu-toggle { display: none; }
+.site-nav-signout { display: none; }
 
 .explore-page { max-width: 1280px; margin: 0 auto; }
 .explore-hero { min-height: 430px; background: linear-gradient(90deg, rgba(245,251,255,.9) 0%, rgba(245,251,255,.62) 33%, rgba(245,251,255,0) 62%), url('/images/jeju-hero-islands.jpg') center 57% / cover no-repeat; display: flex; align-items: center; }
@@ -270,11 +272,16 @@ button, a { cursor: pointer; }
 @media (max-width: 600px) {
   .site-header-inner { min-height: 62px; padding: 0 20px; flex-wrap: wrap; gap: 0; }
   .site-logo { font-size: 25px; }
-  .header-search { order: 1; margin-right: 12px; }
-  .header-account { order: 1; margin-left: 0; }
-  .site-nav { width: calc(100% + 40px); min-height: 48px; order: 2; margin: 0 -20px; padding: 0 20px; gap: 24px; overflow-x: auto; scrollbar-width: none; }
-  .site-nav::-webkit-scrollbar { display: none; }
-  .site-nav-link { font-size: 13px; }
+  .header-search { order: 1; width: 44px; height: 44px; }
+  .header-account { order: 1; width: 44px; height: 44px; margin-left: 0; }
+  .header-signout { display: none; }
+  .site-menu-toggle { order: 1; width: 44px; height: 44px; display: grid; align-content: center; justify-items: center; gap: 5px; margin-left: 2px; padding: 0; border: 0; background: transparent; }
+  .site-menu-toggle span { width: 19px; height: 2px; background: #1d2b36; }
+  .site-nav { width: calc(100% + 40px); min-height: 0; display: none; flex-direction: column; align-items: stretch; order: 2; gap: 0; margin: 0 -20px; padding: 8px 20px 14px; border-top: 1px solid #edf0f3; overflow: visible; }
+  .site-nav.is-open { display: flex; }
+  .site-nav-link { min-height: 46px; font-size: 14px; }
+  .site-nav-signout { display: block; min-height: 46px; padding: 0; border: 0; background: transparent; color: #202227; font-size: 14px; font-weight: 650; text-align: left; }
+  .site-nav-link.is-active::after { right: auto; top: 12px; bottom: 12px; left: -11px; width: 2px; height: auto; }
   .site-footer { padding: 28px 20px 36px; flex-direction: column; gap: 5px; }
   .explore-hero { min-height: 340px; align-items: flex-end; background: linear-gradient(0deg, rgba(244,250,255,.94), rgba(244,250,255,.77) 60%, rgba(244,250,255,.16)), url('/images/jeju-hero-islands.jpg') 65% 54% / cover no-repeat; }
   .explore-hero-content { padding: 22px 22px 23px; }

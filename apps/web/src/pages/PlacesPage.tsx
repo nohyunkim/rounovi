@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PlaceCard } from '../components/PlaceCard'
+import { ContentState } from '../components/ContentState'
 import { listCategories, listPlaces, listRegions, type PlacePage, type Region } from '../lib/api'
 
 export function filtersFromUrl(search: string) {
@@ -74,11 +75,11 @@ export function PlacesPage() {
       <label>분류 <select aria-label="분류" value={filters.category} onChange={(event) => update('category', event.target.value)}><option value="">전체</option>{categories.map((category) => <option key={category.code} value={category.code}>{category.name}</option>)}</select></label>
       <label>정렬 <select aria-label="정렬" value={filters.sort} onChange={(event) => update('sort', event.target.value)}><option value="updated">최근 수정순</option><option value="created">최근 등록순</option><option value="title">제목순</option></select></label>
     </div>
-    {state === 'loading' && <p className="data-message" role="status">여행지를 검색하는 중입니다.</p>}
-    {state === 'error' && <div className="data-message" role="alert">검색 결과를 불러오지 못했습니다. <button type="button" onClick={() => setRetry(retry + 1)}>다시 시도</button></div>}
+    {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 검색하는 중입니다." />}
+    {state === 'error' && <ContentState kind="error" title="검색 결과를 불러오지 못했습니다." onRetry={() => { setState('loading'); setRetry(value => value + 1) }} />}
     {state === 'ready' && data && <>
       <p className="catalog-count">검색 결과 {data.total.toLocaleString('ko-KR')}건 · {data.page}페이지</p>
-      {data.items.length ? <div className="destination-grid">{data.items.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <p className="data-message">검색 결과가 없습니다. 다른 조건으로 검색해 보세요.</p>}
+      {data.items.length ? <div className="destination-grid">{data.items.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <ContentState kind="empty" title="검색 결과가 없습니다." description="다른 지역이나 검색어로 다시 찾아보세요." />}
       {pages > 1 && <nav className="catalog-pagination" aria-label="검색 결과 페이지"><button type="button" disabled={filters.page <= 1} onClick={() => update('page', String(filters.page - 1))}>이전</button><span>{filters.page} / {pages}</span><button type="button" disabled={filters.page >= pages} onClick={() => update('page', String(filters.page + 1))}>다음</button></nav>}
     </>}
   </main>
