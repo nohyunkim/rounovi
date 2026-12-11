@@ -19,5 +19,14 @@ describe('PlaceCard', () => {
     expect(html).toContain('is-text-only')
     expect(html).toContain('성산일출봉')
     expect(html).toContain('자연관광')
+    expect(html).toContain('aria-label="성산일출봉 즐겨찾기 저장"')
+    expect(html.indexOf('</a><button')).toBeGreaterThan(-1)
+  })
+
+  it('keeps a long Korean title in a distinct, full-width text area', () => {
+    const longPlace = { ...place, name: '긴한국어여행지이름테스트예시입니다아주길게' }
+    const html = renderToStaticMarkup(<MemoryRouter><AuthProvider><FavoritesProvider><PlaceCard place={longPlace} /></FavoritesProvider></AuthProvider></MemoryRouter>)
+    expect(html).toContain('<div class="destination-no-photo"><small>자연관광</small><h3>긴한국어여행지이름테스트예시입니다아주길게</h3>')
+    expect(html).toContain('card-favorite-button')
   })
 })

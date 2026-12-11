@@ -15,6 +15,7 @@ export function SiteHeader() {
   const [accountOpen, setAccountOpen] = useState(false)
   const accountRef = useRef<HTMLDivElement>(null)
   const accountButtonRef = useRef<HTMLButtonElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const location = useLocation()
 
   useEffect(() => { setMenuOpen(false); setAccountOpen(false) }, [location.pathname])
@@ -28,7 +29,7 @@ export function SiteHeader() {
 
   return <header className="site-header" onKeyDown={event => {
     if (event.key !== 'Escape') return
-    setMenuOpen(false)
+    if (menuOpen) { setMenuOpen(false); menuButtonRef.current?.focus() }
     if (accountOpen) { setAccountOpen(false); accountButtonRef.current?.focus() }
   }}><div className="site-header-inner">
     <Link to="/" className="site-logo" aria-label="ROUNOVI 홈">rounovi<span>.</span></Link>
@@ -45,7 +46,7 @@ export function SiteHeader() {
         </button>
         {accountOpen && <div id="account-menu" className="header-account-menu"><span className="header-account-caption">내 계정</span><strong>{user.email || 'ROUNOVI 여행자'}</strong><Link to="/my-trips">내 여행 보기</Link><button type="button" onClick={() => void signOut().then(() => setAccountOpen(false)).catch(() => {})}>로그아웃</button></div>}
       </div> : <Link className="header-login" to="/auth/login">로그인</Link>}
-      <button className="site-menu-toggle" type="button" aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => { setAccountOpen(false); setMenuOpen(value => !value) }}><span /><span /><span /></button>
+      <button ref={menuButtonRef} className="site-menu-toggle" type="button" aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => { setAccountOpen(false); setMenuOpen(value => !value) }}><span /><span /><span /></button>
     </div>
   </div></header>
 }
