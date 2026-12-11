@@ -194,6 +194,49 @@ body { color: var(--ink); }
 .catalog-search button { border-radius: 3px; background: var(--ocean); font-size: 13px; font-weight: 640; white-space: nowrap; }
 .catalog-search button:hover { background: var(--ocean-dark); }
 
+.guides-page { overflow: clip; color: var(--ink); }
+.guides-hero { max-width: 1280px; min-height: 505px; display: grid; grid-template-columns: .8fr 1.2fr; margin: 24px auto 0; padding: 0 32px; }
+.guides-hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 48px 42px 48px 30px; background: var(--paper); }
+.guides-kicker { margin: 0 0 14px; color: var(--ocean); font-size: 11px; font-weight: 650; letter-spacing: .09em; }
+.guides-hero h1 { margin: 0; font-size: clamp(38px, 3.5vw, 49px); font-weight: 610; line-height: 1.3; letter-spacing: -.045em; }
+.guides-hero h1 em { color: var(--ocean); font-style: normal; }
+.guides-hero-copy > p:not(.guides-kicker) { max-width: 380px; margin: 18px 0 25px; color: var(--muted); font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.guides-hero figure { position: relative; min-width: 0; margin: 0; overflow: hidden; background: #e2e9e7; }
+.guides-hero figure img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.guides-hero figcaption { position: absolute; right: 17px; bottom: 14px; color: white; font-size: 10px; text-shadow: 0 1px 5px #000; }
+.guide-season-note { max-width: 1216px; margin: 0 auto; padding: 94px 24px 86px; border-bottom: 1px solid var(--line); }
+.guide-season-note h2, .guides-section-heading h2, .guide-checklist h2 { margin: 0; font-size: clamp(28px, 2.8vw, 37px); font-weight: 610; line-height: 1.4; letter-spacing: -.04em; }
+.guide-season-note > p:not(.guides-kicker) { max-width: 620px; margin: 16px 0 19px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.guides-section-heading > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.guide-themes, .guide-planning { max-width: 1216px; margin: 0 auto; padding: 82px 24px 90px; }
+.guide-theme-tabs { display: flex; gap: 28px; margin-top: 28px; border-bottom: 1px solid var(--line); }
+.guide-theme-tabs button { min-height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.guide-theme-tabs button.is-active { border-color: var(--ocean); color: var(--ocean); font-weight: 650; }
+.guide-theme-description { margin: 16px 0 20px; color: var(--muted); font-size: 13px; }
+.guide-place-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 38px; }
+.guide-place { min-width: 0; display: grid; grid-template-columns: 25px minmax(100px,.72fr) minmax(0,1fr); align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.guide-place-index { align-self: start; padding-top: 3px; color: #8a9999; font-size: 11px; }
+.guide-place-photo { display: block; aspect-ratio: 1.15; overflow: hidden; background: var(--paper); }
+.guide-place-photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.guide-place-copy { min-width: 0; }
+.guide-place-copy small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.guide-place-copy h3 { margin: 8px 0; font-size: 17px; font-weight: 620; line-height: 1.45; word-break: keep-all; }
+.guide-place-copy h3 a:hover, .guide-place-link:hover { color: var(--ocean); }
+.guide-place-copy > p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.guide-place-link { display: inline-block; margin-top: 10px; color: var(--ocean); font-size: 11px; font-weight: 620; }
+.guide-all-places { margin-top: 24px; }
+.guide-planning { max-width: none; padding-right: max(24px, calc((100vw - 1168px)/2)); padding-left: max(24px, calc((100vw - 1168px)/2)); background: #edf2f0; }
+.guide-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 35px; margin: 38px 0 32px; padding: 0; list-style: none; }
+.guide-steps li { padding-top: 14px; border-top: 1px solid #cbd7d4; }
+.guide-steps li > span { color: var(--ocean); font-size: 11px; letter-spacing: .08em; }
+.guide-steps h3 { margin: 16px 0 8px; font-size: 18px; font-weight: 620; }
+.guide-steps p { max-width: 320px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.guide-checklist { max-width: 1216px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin: 0 auto; padding: 84px 24px 96px; }
+.guide-checklist > div > p:last-child { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.guide-checklist ul { margin: 0; padding: 0; list-style: none; }
+.guide-checklist li { display: flex; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--line); color: #45565c; font-size: 13px; line-height: 1.6; }
+.guide-checklist li span { color: var(--ocean); }
+
 @media (max-width: 900px) {
   .site-header-inner { gap: 26px; padding: 0 24px; }
   .site-nav { gap: 17px; }
@@ -206,6 +249,11 @@ body { color: var(--ink); }
   .place-content-grid { gap: 42px; }
   .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .content-skeleton-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guides-hero { min-height: 420px; grid-template-columns: .85fr 1.15fr; padding: 0 24px; }
+  .guides-hero-copy { padding: 32px 24px; }
+  .guide-place-list { column-gap: 24px; }
+  .guide-place { grid-template-columns: 20px minmax(80px,.65fr) minmax(0,1fr); gap: 11px; }
+  .guide-checklist { gap: 32px; }
 }
 
 @media (max-width: 640px) {
@@ -257,6 +305,20 @@ body { color: var(--ink); }
   .content-skeleton-detail > div { padding-top: 0; }
   .event-grid { grid-template-columns: 1fr; gap: 21px; }
   .content-skeleton-list { grid-template-columns: 1fr; }
+  .guides-hero { display: flex; flex-direction: column; margin: 0; padding: 0; }
+  .guides-hero-copy { padding: 43px 22px 34px; }
+  .guides-hero h1 { font-size: 36px; }
+  .guides-hero figure { height: 260px; }
+  .guide-season-note { padding: 65px 20px; }
+  .guide-themes, .guide-planning { padding: 65px 20px; }
+  .guide-theme-tabs { gap: 24px; }
+  .guide-place-list { grid-template-columns: 1fr; }
+  .guide-place { grid-template-columns: 25px minmax(95px,.7fr) minmax(0,1fr); gap: 14px; }
+  .guide-planning { padding-right: 20px; padding-left: 20px; }
+  .guide-steps { grid-template-columns: 1fr; gap: 22px; margin-top: 27px; }
+  .guide-steps li { padding-top: 12px; }
+  .guide-steps h3 { margin-top: 10px; }
+  .guide-checklist { grid-template-columns: 1fr; gap: 19px; padding: 63px 20px 74px; }
 }
 
 @media (max-width: 335px) {
@@ -268,6 +330,10 @@ body { color: var(--ink); }
   .landing-hero-image { height: 260px; }
   .landing-discover, .landing-journey-inner { padding-left: 18px; padding-right: 18px; }
   .place-page-inner { padding-left: 18px; padding-right: 18px; }
+  .guides-hero-copy { padding-right: 18px; padding-left: 18px; }
+  .guide-season-note, .guide-themes, .guide-planning, .guide-checklist { padding-right: 18px; padding-left: 18px; }
+  .guide-place { grid-template-columns: 20px 92px minmax(0,1fr); gap: 9px; }
+  .guide-place-copy h3 { font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

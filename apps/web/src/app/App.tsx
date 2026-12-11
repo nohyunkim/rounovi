@@ -12,6 +12,7 @@ const AuthPage = lazy(() => import('../auth/AuthPages').then(module => ({ defaul
 const AuthCallbackPage = lazy(() => import('../auth/AuthPages').then(module => ({ default: module.AuthCallbackPage })))
 const EventsPage = lazy(() => import('../pages/EventsPage').then(module => ({ default: module.EventsPage })))
 const ExplorePage = lazy(() => import('../pages/ExplorePage').then(module => ({ default: module.ExplorePage })))
+const GuidesPage = lazy(() => import('../pages/GuidesPage').then(module => ({ default: module.GuidesPage })))
 const MyFavoritesPage = lazy(() => import('../pages/MyFavoritesPage').then(module => ({ default: module.MyFavoritesPage })))
 const NewTripPage = lazy(() => import('../pages/NewTripPage').then(module => ({ default: module.NewTripPage })))
 const PlaceDetailPage = lazy(() => import('../pages/PlaceDetailPage').then(module => ({ default: module.PlaceDetailPage })))
@@ -41,7 +42,7 @@ export function App() {
       <Route path="/places/:id" element={<PlaceDetailPage />} />
       <Route path="/regions/:slug" element={<RegionPage />} />
       <Route path="/events" element={<EventsPage />} />
-      <Route path="/guides" element={<Stub title="여행 가이드" phase="Phase 3" detail="검증 가능한 여행 정보와 가이드를 제공합니다." />} />
+      <Route path="/guides" element={<GuidesPage />} />
       <Route path="/auth/login" element={<AuthPage />} />
       <Route path="/auth/signup" element={<AuthPage signup />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
