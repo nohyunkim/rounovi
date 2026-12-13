@@ -1,4 +1,4 @@
-import { ApiError, buildApiUrl } from './api'
+import { ApiError, buildApiUrl, fetchWithTimeout } from './api'
 
 export interface TripItem {
   id: string
@@ -25,7 +25,7 @@ export interface Trip {
 export interface TripInput { title: string; start_date: string; end_date: string }
 
 async function request<T>(path: string, token: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(buildApiUrl(`/api/v1/me/trips${path}`), {
+  const response = await fetchWithTimeout(buildApiUrl(`/api/v1/me/trips${path}`), {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -55,7 +55,7 @@ export const createShare = (id: string, token: string) => request<{ active: bool
 export const revokeShare = (id: string, token: string) => request<{ active: boolean }>(`/${id}/share`, token, 'DELETE')
 export const regenerateShare = (id: string, token: string) => request<{ active: boolean; token: string }>(`/${id}/share/regenerate`, token, 'POST')
 export async function getPublicTrip(token: string): Promise<PublicTrip> {
-  const response = await fetch(buildApiUrl('/api/v1/shared-trips/lookup'), {
+  const response = await fetchWithTimeout(buildApiUrl('/api/v1/shared-trips/lookup'), {
     method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
   })
   if (!response.ok) throw new ApiError(response.status, 'share')

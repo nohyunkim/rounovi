@@ -101,18 +101,21 @@ input, select { color: var(--ink); }
 .trip-days, .trip-timeline, .trip-detail { border-color: var(--line); border-radius: 5px; box-shadow: none; }
 .trip-days > button.active { background: var(--brand-soft); color: var(--brand); }
 .trip-item-list li.selected { background: var(--brand-soft); }
-.trip-order-handle { min-width: 36px; min-height: 44px; color: var(--brand); font-size: 18px; }
+.trip-order-handle { min-width: 44px; min-height: 44px; color: var(--brand); font-size: 18px; }
 .trip-item-main { min-height: 44px; }
 .trip-item-main b { border-color: var(--brand); color: var(--brand); }
 .trip-item-main strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .trip-item-main small { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; font-size: 12px; }
-.trip-item-actions button { min-width: 36px; min-height: 44px; color: var(--brand); }
+.trip-item-actions button { min-width: 44px; min-height: 44px; color: var(--brand); }
 .trip-source-tabs button { min-height: 44px; }
 .trip-source-tabs button.active { background: var(--brand-soft); color: var(--brand); }
 .trip-search input { border-color: var(--line); }
 .trip-search button, .trip-result button { min-height: 44px; background: var(--brand); }
 .trip-result strong, .trip-result small { white-space: normal; overflow-wrap: anywhere; }
 .trip-result small { font-size: 12px; }
+.trip-search-status, .content-loading-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.trip-search-status { margin: 4px 0 10px; }
+.trip-sharing-hint { line-height: 1.6; overflow-wrap: anywhere; }
 .trip-place-detail p { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .shared-place-description { color: var(--muted); font-size: 13px; }
 .landing-page, .guides-page { overflow: visible; }
@@ -229,6 +232,12 @@ input, select { color: var(--ink); }
   .trip-columns { grid-template-columns: minmax(0,1fr); }
   .trip-detail { grid-column: 1; }
   .trip-sharing-actions { gap: 6px; }
+  .trip-sharing-actions .trip-primary, .trip-sharing-actions .trip-secondary,
+  .trip-share-link .trip-secondary, .trip-source-tabs button, .trip-result button { min-height: 44px; }
+  .trip-item-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 8px; }
+  .trip-order-handle { min-width: 44px; }
+  .trip-item-actions { grid-column: 2; justify-content: flex-end; }
+  .trip-item-actions button { min-width: 44px; min-height: 44px; }
   .trip-share-link label { flex-basis: 100%; }
   .place-heading-actions { width: 100%; }
   .place-heading-actions > * { min-width: 0; }

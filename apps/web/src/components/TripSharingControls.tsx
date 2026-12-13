@@ -8,6 +8,7 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
   const [pdfBusy, setPdfBusy] = useState(false)
   const [message, setMessage] = useState('')
   const busyRef = useRef(false)
+  useEffect(() => { setActive(trip.shared) }, [trip.shared])
   const refresh = useCallback(async () => {
     try {
       const status = await getShareStatus(trip.id, accessToken)
@@ -15,7 +16,8 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
       if (!status.active) { setShareToken(null); forgetShareToken(trip.id) }
     } catch { setMessage('공유 상태를 불러오지 못했습니다.') }
   }, [trip.id, accessToken])
-  useEffect(() => { void refresh() }, [refresh])
+  // The trip response already includes the current share state. A status request
+  // per card would repeat it for every trip in the list.
   const url = active && shareToken ? `${window.location.origin}/share/${shareToken}` : ''
   async function perform(action: 'create' | 'revoke' | 'regenerate') {
     if (busyRef.current) return
@@ -30,7 +32,7 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
         setActive(true); setShareToken(result.token); rememberShareToken(trip.id, result.token)
         setMessage(action === 'create' ? '공유 링크를 만들었습니다.' : '새 링크를 만들었습니다. 이전 링크는 무효화되었습니다.')
       }
-    } catch { setMessage('공유 설정을 변경하지 못했습니다. 상태를 다시 확인해 주세요.'); void refresh() }
+    } catch (cause) { setMessage(cause instanceof Error && cause.name === 'TimeoutError' ? '공유 변경 결과를 확인하지 못했습니다. 재시도 전에 공유 상태와 기존 링크를 확인해 주세요.' : '공유 설정을 변경하지 못했습니다. 상태를 다시 확인해 주세요.'); void refresh() }
     finally { busyRef.current = false; setBusy(false) }
   }
   async function copy() {
@@ -57,7 +59,9 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
     </div>
     {active && compact && <details className="trip-share-manage"><summary>공유 관리</summary><div><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('revoke')}>공유 중지</button><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('regenerate')}>링크 재발급</button></div></details>}
     {url && <div className="trip-share-link"><label>읽기 전용 링크<input readOnly value={url} onFocus={event => event.currentTarget.select()} /></label><button type="button" className="trip-secondary" onClick={() => void copy()}>복사</button><a className="trip-secondary" href={url} target="_blank" rel="noopener noreferrer">열기</a></div>}
-    {active && !url && <p className="trip-sharing-hint">이 기기에 저장된 링크가 없습니다. 새 링크가 필요하면 재발급하세요.</p>}
+    {active && !url && <p className="trip-sharing-hint" role="status">공유는 활성 상태지만 이 브라우저에는 링크가 저장되어 있지 않습니다. 기존 링크는 복구할 수 없습니다. 링크 재발급 시 이전 링크가 즉시 무효화됩니다.</p>}
+    {active && url && <p className="trip-sharing-hint">다른 기기에서 링크를 재발급했다면 이 링크는 더 이상 열리지 않을 수 있습니다. 공유 중지나 재발급 시 이전 링크가 즉시 무효화됩니다.</p>}
+    {pdfBusy && <p className="trip-sharing-hint" role="status">PDF를 준비하고 있습니다. 처음에는 파일을 불러오는 데 시간이 걸릴 수 있습니다.</p>}
     {message && <p className="trip-feedback" role="status">{message}</p>}
   </div>
 }

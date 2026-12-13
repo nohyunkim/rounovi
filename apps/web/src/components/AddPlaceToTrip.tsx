@@ -11,6 +11,8 @@ export function AddPlaceToTrip({ place }: { place: Place }) {
   const [tripId, setTripId] = useState('')
   const [day, setDay] = useState('')
   const [loading, setLoading] = useState(false)
+  const [listError, setListError] = useState(false)
+  const [retry, setRetry] = useState(0)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const currentTrip = trips.find(trip => trip.id === tripId)
@@ -19,15 +21,16 @@ export function AddPlaceToTrip({ place }: { place: Place }) {
     if (!open || !session) return
     let active = true
     setLoading(true)
+    setListError(false)
     listTrips(session.access_token).then(data => {
       if (!active) return
       setTrips(data)
       setTripId(data[0]?.id ?? '')
       setDay(data[0]?.start_date ?? '')
-    }).catch(() => { if (active) setMessage('일정 목록을 불러오지 못했습니다.') })
+    }).catch(() => { if (active) setListError(true) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [open, session])
+  }, [open, session, retry])
   async function add() {
     if (!currentTrip || !place.db_id || !session || busy || duplicate) return
     setBusy(true); setMessage('')
@@ -42,7 +45,7 @@ export function AddPlaceToTrip({ place }: { place: Place }) {
   return <div className="place-trip-action" onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}>
     <button className="ui-button ui-button-primary" type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}>일정에 담기</button>
     {open && <div className="place-trip-picker">
-      {loading ? <p role="status">일정을 불러오는 중입니다.</p> : trips.length ? <>
+      {loading ? <p role="status">일정을 불러오는 중입니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p> : listError ? <p role="alert">일정 목록을 불러오지 못했습니다. <button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></p> : trips.length ? <>
         <label>여행 일정<select value={tripId} onChange={event => { const next = trips.find(trip => trip.id === event.target.value); setTripId(event.target.value); setDay(next?.start_date ?? '') }}>{trips.map(trip => <option key={trip.id} value={trip.id}>{trip.title}</option>)}</select></label>
         <label>방문 날짜<input type="date" min={currentTrip?.start_date} max={currentTrip?.end_date} value={day} onChange={event => setDay(event.target.value)} /></label>
         <button className="ui-button ui-button-secondary" type="button" disabled={busy || duplicate || !place.db_id} onClick={() => void add()}>{duplicate ? '이미 담은 장소' : busy ? '추가 중…' : '이 날짜에 추가'}</button>
