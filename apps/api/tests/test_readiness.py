@@ -22,7 +22,9 @@ def test_ready_does_not_change_process_health_when_database_is_missing(monkeypat
     assert response.json() == {"detail": "Database unavailable"}
 
 
-def test_ready_handles_database_connection_failure_without_leaking_details(monkeypatch) -> None:
+def test_ready_handles_database_connection_failure_without_leaking_details(
+    monkeypatch, caplog
+) -> None:
     engine = MagicMock()
     engine.connect.side_effect = OperationalError("SELECT 1", {}, Exception("private detail"))
     monkeypatch.setattr(readiness, "get_engine", lambda: engine)
@@ -30,6 +32,8 @@ def test_ready_handles_database_connection_failure_without_leaking_details(monke
     response = client.get("/api/v1/ready")
     assert response.status_code == 503
     assert "private detail" not in response.text
+    assert "OperationalError" in caplog.text
+    assert "private detail" not in caplog.text
 
 
 def test_ready_returns_success_when_database_responds(monkeypatch) -> None:
@@ -40,3 +44,5 @@ def test_ready_returns_success_when_database_responds(monkeypatch) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ready"}
     engine.connect.return_value.__enter__.return_value.execute.assert_called_once()
+    statement = engine.connect.return_value.__enter__.return_value.execute.call_args.args[0]
+    assert str(statement) == "SELECT 1"
