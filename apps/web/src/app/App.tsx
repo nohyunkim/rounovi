@@ -39,7 +39,7 @@ function AppLayout() {
   return <>
     <SiteHeader />
     <Suspense fallback={<main className="route-loading"><ContentState kind="loading" title="페이지를 불러오는 중입니다." /></main>}><Outlet /></Suspense>
-    <footer className="site-footer"><div><strong>ROUNOVI</strong><p>국내 여행지를 찾고 나만의 일정을 만드세요.</p><small>관광지·행사 정보: 한국관광공사 TourAPI. 장소별 사진 출처는 상세 화면에서 확인할 수 있습니다.</small></div><nav aria-label="푸터 메뉴"><Link to="/places">관광지 탐색</Link><Link to="/guides">여행 가이드</Link><Link to="/my-trips">내 여행</Link></nav></footer>
+    <footer className="site-footer"><div><strong>ROUNOVI</strong><p>국내 여행지를 찾고 나만의 일정을 만드세요.</p><small>관광정보 제공: 한국관광공사</small></div><nav aria-label="푸터 메뉴"><Link to="/places">관광지 탐색</Link><Link to="/guides">여행 가이드</Link><Link to="/my-trips">내 여행</Link></nav></footer>
   </>
 }
 
