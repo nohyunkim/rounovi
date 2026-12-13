@@ -14,7 +14,8 @@ export function PlaceLocationMap({ latitude, longitude, name }: { latitude: numb
       maxZoom: 19,
       referrerPolicy: 'origin',
     })
-    tiles.on('tileerror', () => setTileFailed(true)).addTo(map)
+    let failedTiles = 0
+    tiles.on('tileerror', () => { failedTiles += 1; if (failedTiles >= 3) setTileFailed(true) }).addTo(map)
     L.circleMarker([latitude, longitude], { radius: 9, color: '#fff', weight: 3, fillColor: '#24546a', fillOpacity: 1 })
       .bindTooltip(name).addTo(map)
     const timer = window.setTimeout(() => map.invalidateSize(), 0)

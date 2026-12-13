@@ -52,9 +52,10 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
   return <div className={`trip-sharing ${compact ? 'compact' : ''}`}>
     <div className="trip-sharing-actions"><span className={`trip-share-status ${active ? 'is-active' : ''}`}>{active ? '공유 중' : '비공개'}</span>
       {!active && <button type="button" className="trip-primary" disabled={busy} onClick={() => void perform('create')}>공유 링크 만들기</button>}
-      {active && <><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('revoke')}>공유 중지</button><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('regenerate')}>링크 재발급</button></>}
+      {active && !compact && <><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('revoke')}>공유 중지</button><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('regenerate')}>링크 재발급</button></>}
       <button type="button" className="trip-secondary" disabled={pdfBusy} onClick={() => void pdf()}>{pdfBusy ? 'PDF 생성 중…' : 'PDF 다운로드'}</button>
     </div>
+    {active && compact && <details className="trip-share-manage"><summary>공유 관리</summary><div><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('revoke')}>공유 중지</button><button type="button" className="trip-secondary" disabled={busy} onClick={() => void perform('regenerate')}>링크 재발급</button></div></details>}
     {url && <div className="trip-share-link"><label>읽기 전용 링크<input readOnly value={url} onFocus={event => event.currentTarget.select()} /></label><button type="button" className="trip-secondary" onClick={() => void copy()}>복사</button><a className="trip-secondary" href={url} target="_blank" rel="noopener noreferrer">열기</a></div>}
     {active && !url && <p className="trip-sharing-hint">이 기기에 저장된 링크가 없습니다. 새 링크가 필요하면 재발급하세요.</p>}
     {message && <p className="trip-feedback" role="status">{message}</p>}

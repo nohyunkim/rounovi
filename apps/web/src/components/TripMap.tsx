@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { TripItem } from '../lib/trips'
@@ -7,14 +7,16 @@ export function TripMap({ items, selectedId, onSelect }: { items: TripItem[]; se
   const node = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
+  const [tileFailed, setTileFailed] = useState(false)
   useEffect(() => {
     if (!node.current || map.current) return
     const instance = L.map(node.current, { scrollWheelZoom: false }).setView([36.3, 127.8], 7)
+    let failedTiles = 0
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       maxZoom: 19,
       referrerPolicy: 'origin',
-    }).addTo(instance)
+    }).on('tileerror', () => { failedTiles += 1; if (failedTiles >= 3) setTileFailed(true) }).addTo(instance)
     map.current = instance
     layer.current = L.layerGroup().addTo(instance)
     return () => { instance.remove(); map.current = null; layer.current = null }
@@ -39,5 +41,5 @@ export function TripMap({ items, selectedId, onSelect }: { items: TripItem[]; se
     else if (coordinates.length > 1) instance.fitBounds(coordinates, { padding: [28, 28], maxZoom: 13 })
     setTimeout(() => instance.invalidateSize(), 0)
   }, [items, selectedId, onSelect])
-  return <div className="trip-map-wrap"><div ref={node} className="trip-map" aria-label="선택 날짜의 관광지 지도" />{!items.some(item => item.latitude != null && item.longitude != null) && <p className="trip-map-empty">좌표가 있는 장소를 추가하면 지도에 표시됩니다.</p>}</div>
+  return <div className="trip-map-wrap"><div ref={node} className="trip-map" aria-label="선택 날짜의 관광지 지도" />{tileFailed ? <div className="trip-map-fallback" role="status"><strong>지도를 표시할 수 없습니다.</strong><span>장소 목록에서 이름과 주소를 확인할 수 있습니다.</span></div> : !items.some(item => item.latitude != null && item.longitude != null) && <p className="trip-map-empty">좌표가 있는 장소를 추가하면 지도에 표시됩니다.</p>}</div>
 }

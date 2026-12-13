@@ -9,6 +9,12 @@ const links = [
   { to: '/guides', label: '여행 가이드' },
 ]
 
+export function isNavigationActive(to: string, pathname: string) {
+  if (to === '/explore') return ['/explore', '/places', '/regions', '/events'].some(path => pathname === path || pathname.startsWith(`${path}/`))
+  if (to === '/my-trips') return pathname === '/my-trips' || /^\/trips\/(?!new(?:\/|$))/.test(pathname) || pathname.startsWith('/share/')
+  return pathname === to || pathname.startsWith(`${to}/`)
+}
+
 export function SiteHeader() {
   const { user, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -34,7 +40,7 @@ export function SiteHeader() {
   }}><div className="site-header-inner">
     <Link to="/" className="site-logo" aria-label="ROUNOVI 홈">rounovi<span>.</span></Link>
     <nav id="site-navigation" aria-label="주 메뉴" className={`site-nav${menuOpen ? ' is-open' : ''}`}>{links.map(({ to, label }) =>
-      <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'site-nav-link is-active' : 'site-nav-link'}>{label}</NavLink>,
+      <NavLink key={to} to={to} className={isNavigationActive(to, location.pathname) ? 'site-nav-link is-active' : 'site-nav-link'} aria-current={isNavigationActive(to, location.pathname) ? 'page' : undefined}>{label}</NavLink>,
     )}</nav>
     <div className="site-header-actions">
       <Link className="header-icon-button" to="/places" aria-label="여행지 검색" title="여행지 검색">
