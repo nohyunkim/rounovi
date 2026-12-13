@@ -1,4 +1,4 @@
-# Phase 1 화면 사진 출처
+# 서비스 화면 사진 출처
 
 `apps/web/public/images/`의 사진은 각각 아래 Unsplash 원본 페이지에서 제공하는 무료 사진입니다. [Unsplash License](https://unsplash.com/license)에 따라 사이트 화면에 사용할 수 있습니다. 승인된 디자인 참고 이미지는 서비스 자산으로 사용하지 않았습니다.
 

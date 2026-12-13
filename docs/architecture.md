@@ -1,61 +1,25 @@
-# 시스템 경계 — Phase 0
+# ROUNOVI 아키텍처
 
-## 현재 구현
+## 서비스 경계
 
-```text
-브라우저 / React Router (5173)
-             │
-             └── GET /api/v1/health
-                        │
-                        ▼
-                   FastAPI (8000)
-```
+Cloudflare Pages의 React SPA는 Supabase Google OAuth로 받은 액세스 토큰을 FastAPI에 전달합니다. FastAPI는 Supabase 프로젝트의 JWKS로 서명과 발급자·대상·만료를 검증하고, 여행 및 즐겨찾기 요청에서 사용자 ID로 소유권을 확인합니다. 개인 데이터는 PostgreSQL에 저장합니다. 공개 관광정보는 서버가 TourAPI에서 조회하며 서비스 키는 브라우저에 전달하지 않습니다.
 
-- API 기본 주소는 `VITE_API_BASE_URL`로 설정합니다.
-- API는 `CORS_ORIGINS`에 등록된 웹 출처만 브라우저 접근을 허용합니다.
-- 상태 엔드포인트는 DB나 외부 서비스 상태를 검사하지 않습니다.
-- Phase 0 화면은 동작 확인용 스캐폴드이고 최종 UI가 아닙니다.
+프론트 API 주소는 `VITE_API_BASE_URL`, 서버의 허용 웹 출처는 `CORS_ORIGINS`로 설정합니다. `/api/v1/health`는 프로세스 응답만, `/api/v1/ready`는 PostgreSQL 연결의 `SELECT 1`만 확인합니다. 어느 쪽도 마이그레이션 적용이나 전체 기능의 정상 동작을 보증하지 않습니다.
 
-## 앞으로 구현할 구조 (현재 미구현)
+배포 시 Cloudflare Pages의 Production과 Preview 환경에 `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`를 각각 설정합니다. `CF_PAGES=1` 빌드는 이 값의 존재와 URL 형식을 검사합니다. Render API의 `ENVIRONMENT=production`은 `DATABASE_URL`, `TOUR_API_SERVICE_KEY`, `SUPABASE_URL`을 요구합니다. `CORS_ORIGINS`에는 실제로 사용하는 웹 출처를 정확한 HTTPS origin으로 등록해야 합니다. Supabase OAuth 허용 리디렉션에는 해당 웹 출처의 `/auth/callback`을 포함해야 합니다. 이 저장소의 `.env.example` 파일은 변수 이름만 보여 주며 운영 값은 담지 않습니다.
 
-```text
-React SPA
- ├─ Supabase Auth (JWT 발급)
- ├─ FastAPI REST API (요청 검증, 권한, 일정 CRUD)
- │   ├─ PostgreSQL (사용자별 데이터)
- │   └─ TourAPI (국내 관광정보)
- └─ 지도 SDK (장소 마커 및 선택 연동)
-```
+주요 웹 경로는 `/`, `/explore`, `/places`, `/regions/:slug`, `/places/:id`, `/events`, `/guides`, `/auth/login`, `/auth/callback`, `/trips/new`, `/trips/:id`, `/my-trips`, `/share/:token`입니다. 인증이 필요한 화면은 보호 라우트를 거치며 서버도 별도로 권한을 검사합니다.
 
-### 원칙
+## 데이터와 마이그레이션
 
-- 프론트는 개인 데이터 DB를 직접 쓰지 않고 FastAPI를 사용합니다.
-- FastAPI는 JWT 서명을 검증하고 모든 개인 데이터 CRUD에서 사용자 소유권을 확인합니다.
-- 외부 API의 평점, 이동시간, 리뷰 등을 임의로 생성하지 않습니다.
-- 여행 저장/읽기, 공유/PDF는 개발 완료 후에만 UI에서 활성화합니다.
-- 확정된 디자인 기준은 [디자인 명세](design-spec.md)를 따릅니다.
+스키마의 기준은 `apps/api/migrations/versions/0001_data_foundation.py`와 `0002_trip_optional_region.py`입니다. 0001은 지역·장소·이미지·즐겨찾기·여행·일정 항목·공유 링크를 만들고, 0002는 장소를 아직 고르지 않은 여행을 위해 `trips.region_id`를 nullable로 변경합니다. Supabase 사용자 UUID는 `trips.owner_id`와 `favorites.user_id`에 저장하며 별도 Supabase DB의 `auth.users`를 참조하는 외래키는 없습니다. 장소 삭제 시 일정 항목의 장소 FK는 `NULL`로 바뀌고 표시용 스냅샷은 남습니다. 공유 토큰은 해시만 저장하며 링크를 폐기하거나 재발급할 수 있습니다.
 
-## 초기 라우트 예약
+운영 DB의 `/ready` 200 응답만으로 서비스 테이블의 존재를 판단하지 마세요. 운영 마이그레이션은 별도로 스키마 상태·백업·배포 순서를 검토한 뒤 실행해야 합니다. 테스트는 별도 서버·DB·제한된 계정과 `TEST_DB_EXPECTED_*` 검증을 통과한 경우에만 통합 테스트를 실행합니다. 상세한 역할 분리 계획은 [DB 역할 분리 문서](db-role-separation-plan.md)를 참고하세요.
 
-`/`, `/explore`, `/places`, `/regions/:slug`, `/places/:id`, `/events`, `/guides`, `/auth/login`, `/auth/signup`, `/auth/callback`, `/trips/new`, `/trips/:id`, `/my-trips`, `/share/:token`.
+## 관광정보와 이미지
 
-Phase 0에서는 이 경로들이 각자의 안내 화면을 보여줄 뿐, **보호 라우트/기능을 구현하지 않았습니다.** 인증이 완성되기 전 공개 배포 시 해당 경로에서 데이터를 받거나 저장하지 않습니다.
+FastAPI는 `/api/v1/regions`, `/categories`, `/places`, `/places/{content_id}`, `/places/{content_id}/images`, `/events`에서 TourAPI 자료를 제공합니다. URL의 숫자형 `content_id`와 DB의 장소 UUID는 다른 식별자입니다. 목록 조회는 DB에 저장하지 않습니다. 상세 조회에서는 지역 코드를 확인할 수 있는 장소를 `external_content_id` 기준으로 저장·갱신할 수 있습니다. DB가 불가해도 공개 관광정보 조회는 계속할 수 있습니다.
 
-## Phase 2 데이터 기반
+검색은 법정동 코드 `lDongRegnCd`·`lDongSignguCd`와 신분류 `lclsSystm1`을 사용합니다. 행사 목록은 제한된 페이지와 기간에서 조회하므로 전체 행사 목록을 뜻하지 않습니다. TourAPI 응답의 HTTP 상태와 `resultCode`를 검사합니다. 관광지 설명은 HTML 태그를 제거한 텍스트로 전달합니다. 이미지는 개별 `cpyrhtDivCd=Type1`과 HTTPS URL이 확인된 경우에만 표시하고 출처를 함께 전달합니다. 배포 사진의 원본 및 라이선스는 [사진 출처](photo-sources.md)에 기록합니다.
 
-- PostgreSQL 스키마는 `apps/api/migrations/`의 Alembic 마이그레이션으로 관리합니다. 로컬 DB에도 동일한 마이그레이션을 적용할 수 있습니다.
-- `regions`는 `places`, `trips`의 기준입니다. 지역이나 장소가 참조 중이면 삭제를 제한하고, 장소 삭제 시 여행 항목은 장소 FK만 `NULL`로 바꾸어 표시용 스냅샷을 보존합니다.
-- `place_images`, `favorites`는 장소 삭제 시 함께 삭제합니다. `trip_items`, `share_links`는 여행 삭제 시 함께 삭제합니다.
-- Supabase Auth의 사용자 UUID는 `trips.owner_id`, `favorites.user_id`에 저장합니다. 로컬 PostgreSQL에 `auth.users`가 없으므로 DB 외래키는 두지 않습니다. 후속 인증 계층에서 JWT의 사용자 ID를 검증하고 소유권을 확인해야 합니다.
-- `/api/v1/health`는 프로세스 상태만 확인합니다. `/api/v1/ready`는 `DATABASE_URL`의 PostgreSQL에 `SELECT 1`을 실행하며, 설정 누락이나 연결 오류 시 503을 반환합니다.
-- PostgreSQL 통합 테스트는 개발 인스턴스와 분리된 `rounovi_test` DB와 제한된 전용 계정에서만 실행합니다. 실제 연결의 DB명·계정·서버 주소·포트·개발 DB 접속 불가 여부와 기존 객체 부재를 확인한 뒤, 같은 Connection을 Alembic upgrade/downgrade에 전달합니다. 조건이 없으면 로컬 테스트를 건너뜁니다.
-
-## Phase 3 관광정보 연동
-
-- FastAPI만 `TOUR_API_SERVICE_KEY`를 사용합니다. 프론트엔드는 `/api/v1/regions`, `/api/v1/categories`, `/api/v1/places`, `/api/v1/places/{content_id}`, `/api/v1/places/{content_id}/images`, `/api/v1/events`를 호출합니다. URL의 `content_id`는 TourAPI의 숫자형 콘텐츠 ID이며 DB의 UUID `places.id`와 다릅니다.
-- 검색은 TourAPI의 법정동 `lDongRegnCd`/`lDongSignguCd`, 신분류 `lclsSystm1`을 사용합니다. `areaCode`, `cat1`~`cat3`는 사용하지 않습니다. 지역 slug와 법정동 코드는 별도로 관리합니다. 정렬은 공식 지원 항목인 제목순·수정일순·생성일순만 제공합니다.
-- 목록 검색은 DB에 저장하지 않습니다. 상세 조회한 장소 중 알려진 지역 코드에 속하는 장소만 `external_content_id` 유니크 조건으로 온디맨드 갱신합니다. DB가 미설정이거나 불가해도 공개 관광정보 조회는 계속 가능합니다. 기존 스키마 변경은 없습니다.
-- 이미지는 개별 `cpyrhtDivCd=Type1`과 HTTPS URL이 확인된 경우에만 표시하고 출처와 공공누리 제1유형을 함께 전달합니다. 유형이 없거나 제3유형인 이미지는 카드 크롭을 피하기 위해 빈 이미지 상태를 사용합니다. 관광지 설명 HTML은 태그와 스크립트를 제거한 텍스트로 전달합니다.
-- 행사 검색은 향후 시작 행사와 최근 90일 내 시작한 행사를 제한된 페이지로 조회한 뒤 실제 시작·종료일로 진행 중·예정을 판정합니다. 90일보다 오래 진행 중인 행사나 조회 페이지 밖의 행사는 누락될 수 있으므로 전체 행사 목록으로 간주하지 않습니다.
-- TourAPI 응답은 HTTP 상태와 본문 `resultCode`를 모두 확인합니다. 호출 제한·타임아웃·형식 오류·빈 결과를 구별하고, 서비스 키를 클라이언트 응답이나 HTTPX 요청 로그에 노출하지 않습니다. 코드 목록만 프로세스 메모리에 10분 보관하며, 실시간 장소 검색·상세·행사 결과는 대량 캐싱하거나 수집하지 않습니다.
-- API 명세와 이미지 조건: [공공데이터포털 국문 관광정보 서비스](https://www.data.go.kr/data/15101578/openapi.do), [공공누리 유형 안내](https://www.copyright.or.kr/gov/nuri/guide/index.do).
+API와 라이선스 기준: [공공데이터포털 관광정보 서비스](https://www.data.go.kr/data/15101578/openapi.do), [공공누리 유형 안내](https://www.copyright.or.kr/gov/nuri/guide/index.do).
