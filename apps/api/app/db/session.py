@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from fastapi import HTTPException, status
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -14,15 +14,21 @@ class DatabaseNotConfigured(Exception):
     """No PostgreSQL connection URL was provided."""
 
 
+def psycopg_url(database_url: str) -> URL:
+    """Use the installed psycopg 3 dialect for standard PostgreSQL URLs."""
+    url = make_url(database_url)
+    if url.drivername not in {"postgres", "postgresql", "postgresql+psycopg"}:
+        raise ValueError("DATABASE_URL must be a PostgreSQL URL")
+    return url.set(drivername="postgresql+psycopg")
+
+
 @lru_cache
 def get_engine() -> Engine:
     database_url = get_settings().database_url
     if not database_url:
         raise DatabaseNotConfigured
-    if make_url(database_url).drivername != "postgresql+psycopg":
-        raise ValueError("DATABASE_URL must use postgresql+psycopg")
     # Engine construction is lazy: the process health route never opens a DB connection.
-    return create_engine(database_url, pool_pre_ping=True)
+    return create_engine(psycopg_url(database_url), pool_pre_ping=True)
 
 
 def get_db() -> Iterator[Session]:
