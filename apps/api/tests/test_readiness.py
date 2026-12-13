@@ -1,3 +1,6 @@
+import subprocess
+import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
@@ -46,3 +49,35 @@ def test_ready_returns_success_when_database_responds(monkeypatch) -> None:
     engine.connect.return_value.__enter__.return_value.execute.assert_called_once()
     statement = engine.connect.return_value.__enter__.return_value.execute.call_args.args[0]
     assert str(statement) == "SELECT 1"
+
+
+def test_alembic_logging_keeps_readiness_warning_visible() -> None:
+    script = """
+import logging
+import os
+import runpy
+from alembic import context
+from types import SimpleNamespace
+
+logger = logging.getLogger('app.api.v1.readiness')
+context.config = SimpleNamespace(config_file_name='alembic.ini')
+context.is_offline_mode = lambda: True
+os.environ['ROUNOVI_DB_TEST_MODE'] = '1'
+try:
+    runpy.run_path('migrations/env.py')
+except RuntimeError as error:
+    if 'Offline migrations are forbidden' not in str(error):
+        raise
+else:
+    raise AssertionError('Isolated offline migration unexpectedly continued')
+assert not logger.disabled
+logger.warning('Database readiness failed: OperationalError')
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Database readiness failed: OperationalError" in result.stderr
