@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { TripMap } from '../components/TripMap'
 import { SharedTripItems } from '../components/SharedTripItems'
-import { ApiError } from '../lib/api'
+import { ApiError, requestFailureMessage } from '../lib/api'
 import { categoryLabel } from '../lib/categoryLabels'
 import { dateLabel, dateRangeLabel } from '../lib/dateLabels'
 import { getPublicTrip, type PublicTrip, type TripItem } from '../lib/trips'
@@ -19,7 +19,7 @@ export function SharedTripPage() {
   const load = useCallback(async () => {
     setLoading(true); setError(''); setNotFound(false)
     try { const data = await getPublicTrip(token); setTrip(data); setDay(data.start_date) }
-    catch (cause) { setTrip(null); setNotFound(cause instanceof ApiError && cause.status === 404); setError(cause instanceof ApiError && cause.status === 404 ? '공유 링크가 없거나 중지되었습니다.' : '일정을 불러오지 못했습니다. 다시 시도해 주세요.') }
+    catch (cause) { setTrip(null); setNotFound(cause instanceof ApiError && cause.status === 404); setError(cause instanceof ApiError && cause.status === 404 ? '공유 링크가 없거나 중지되었습니다.' : requestFailureMessage(cause, '일정을 불러오지 못했습니다. 다시 시도해 주세요.')) }
     finally { setLoading(false) }
   }, [token])
   useEffect(() => { void load() }, [load])
@@ -27,7 +27,7 @@ export function SharedTripPage() {
     if (notFound) document.title = '공유 일정을 찾을 수 없습니다 | ROUNOVI'
     else if (trip) document.title = `${trip.title} | ROUNOVI`
   }, [notFound, trip])
-  if (loading) return <main className="catalog-page"><p className="data-message" role="status">공유 일정을 불러오고 있습니다.</p></main>
+  if (loading) return <main className="catalog-page"><p className="data-message" role="status">공유 일정을 불러오고 있습니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p></main>
   if (!trip) return <main className="not-found-page"><h1>{notFound ? '공유 일정을 찾을 수 없습니다' : '공유 일정을 열 수 없습니다'}</h1><p role="alert">{error}</p><div>{!notFound && <button className="ui-button ui-button-secondary" onClick={() => void load()}>다시 시도</button>}<Link className="ui-button ui-button-primary" to="/">홈으로</Link></div></main>
   const dates: string[] = []
   const cursor = new Date(`${trip.start_date}T12:00:00Z`)

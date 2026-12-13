@@ -57,25 +57,26 @@ def serialize_trip(db: Session, trip: Trip) -> dict:
         .where(TripItem.trip_id == trip.id)
         .order_by(TripItem.visit_date, TripItem.sort_order)
     ).all()
+    shared = db.scalar(
+        select(ShareLink.id)
+        .where(
+            ShareLink.trip_id == trip.id,
+            ShareLink.revoked_at.is_(None),
+            (ShareLink.expires_at.is_(None) | (ShareLink.expires_at > datetime.now(timezone.utc))),
+        )
+        .limit(1)
+    ) is not None
+    return trip_payload(trip, rows, shared)
+
+
+def trip_payload(trip: Trip, rows: list[tuple[TripItem, Place | None]], shared: bool) -> dict:
     return {
         "id": trip.id,
         "title": trip.title,
         "start_date": trip.start_date,
         "end_date": trip.end_date,
         "version": trip.version,
-        "shared": db.scalar(
-            select(ShareLink.id)
-            .where(
-                ShareLink.trip_id == trip.id,
-                ShareLink.revoked_at.is_(None),
-                (
-                    ShareLink.expires_at.is_(None)
-                    | (ShareLink.expires_at > datetime.now(timezone.utc))
-                ),
-            )
-            .limit(1)
-        )
-        is not None,
+        "shared": shared,
         "items": [
             {
                 "id": item.id,
@@ -119,7 +120,36 @@ def list_trips(
     trips = db.scalars(
         select(Trip).where(Trip.owner_id == user_id).order_by(Trip.created_at.desc())
     ).all()
-    return [serialize_trip(db, trip) for trip in trips]
+    if not trips:
+        return []
+    ids = [trip.id for trip in trips]
+    item_rows = db.execute(
+        select(TripItem, Place)
+        .join(Trip, TripItem.trip_id == Trip.id)
+        .outerjoin(Place, TripItem.place_id == Place.id)
+        .where(Trip.owner_id == user_id, Trip.id.in_(ids))
+        .order_by(TripItem.trip_id, TripItem.visit_date, TripItem.sort_order)
+    ).all()
+    items_by_trip: dict[UUID, list[tuple[TripItem, Place | None]]] = {
+        trip_id: [] for trip_id in ids
+    }
+    for item, place in item_rows:
+        items_by_trip[item.trip_id].append((item, place))
+    now = datetime.now(timezone.utc)
+    shared_ids = set(
+        db.scalars(
+            select(ShareLink.trip_id)
+            .join(Trip, ShareLink.trip_id == Trip.id)
+            .where(
+                Trip.owner_id == user_id,
+                Trip.id.in_(ids),
+                ShareLink.revoked_at.is_(None),
+                (ShareLink.expires_at.is_(None) | (ShareLink.expires_at > now)),
+            )
+            .distinct()
+        ).all()
+    )
+    return [trip_payload(trip, items_by_trip[trip.id], trip.id in shared_ids) for trip in trips]
 
 
 @router.get("/{trip_id}")

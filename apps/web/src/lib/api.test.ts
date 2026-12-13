@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { buildApiUrl, buildPlacesPath, listPlaces } from './api'
+import { ApiError, buildApiUrl, buildPlacesPath, fetchWithTimeout, listPlaces, requestFailureMessage } from './api'
 import { filtersFromUrl } from '../pages/PlacesPage'
 
 describe('buildApiUrl', () => {
@@ -31,5 +31,24 @@ describe('tourism search', () => {
     const result = await listPlaces({ region: 'jeju' })
     expect(result.total).toBe(0)
     expect(fetchMock.mock.calls[0][0]).toContain('region=jeju')
+  })
+})
+
+describe('request failures', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('distinguishes auth, quota, upstream, timeout, and network errors', () => {
+    expect(requestFailureMessage(new ApiError(401, 'trip'), 'fallback')).toContain('세션')
+    expect(requestFailureMessage(new ApiError(429, 'quota'), 'fallback')).toContain('요청 한도')
+    expect(requestFailureMessage(new ApiError(503, 'upstream'), 'fallback')).toContain('일시적')
+    expect(requestFailureMessage(new DOMException('late', 'TimeoutError'), 'fallback')).toContain('초과')
+    expect(requestFailureMessage(new TypeError('offline'), 'fallback')).toContain('네트워크')
+  })
+
+  it('aborts a stalled read rather than leaving a loading state forever', async () => {
+    vi.stubGlobal('fetch', (_url: string, options: RequestInit) => new Promise((_resolve, reject) => {
+      options.signal?.addEventListener('abort', () => reject(options.signal?.reason))
+    }))
+    await expect(fetchWithTimeout('/test', {}, 10)).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 })

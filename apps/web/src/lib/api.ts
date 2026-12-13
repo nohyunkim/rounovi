@@ -1,33 +1,9 @@
-export interface HealthResponse {
-  status: 'ok'
-  service: string
-}
-
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 ).replace(/\/$/, '')
 
 export function buildApiUrl(path: `/${string}`, baseUrl = API_BASE_URL): string {
   return `${baseUrl.replace(/\/$/, '')}${path}`
-}
-
-export async function checkApiHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const response = await fetch(buildApiUrl('/api/v1/health'), { signal })
-  if (!response.ok) {
-    throw new Error(`API 응답 오류 (${response.status})`)
-  }
-  const data: unknown = await response.json()
-  if (
-    typeof data !== 'object' ||
-    data === null ||
-    !('status' in data) ||
-    data.status !== 'ok' ||
-    !('service' in data) ||
-    typeof data.service !== 'string'
-  ) {
-    throw new Error('예상하지 못한 API 응답')
-  }
-  return { status: 'ok', service: data.service }
 }
 
 export interface Region {
@@ -86,8 +62,25 @@ export class ApiError extends Error {
   }
 }
 
+export function requestFailureMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    if (error.status === 401) return '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.'
+    if (error.status === 429) return '요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.'
+    if (error.status >= 500) return '서버나 관광정보 서비스가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요.'
+  }
+  if (error instanceof Error && error.name === 'TimeoutError') return '응답 시간이 초과되었습니다. 서버가 깨어나는 중일 수 있습니다. 다시 시도해 주세요.'
+  if (error instanceof TypeError) return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.'
+  return fallback
+}
+
+export function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 45_000): Promise<Response> {
+  const timeout = AbortSignal.timeout(timeoutMs)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
+  return fetch(url, { ...options, signal })
+}
+
 async function getJson<T>(path: `/${string}`, signal?: AbortSignal, accessToken?: string): Promise<T> {
-  const response = await fetch(buildApiUrl(path), {
+  const response = await fetchWithTimeout(buildApiUrl(path), {
     signal,
     headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
   })

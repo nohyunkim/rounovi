@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useFavorites } from '../auth/FavoritesContext'
 import { useAuth } from '../auth/AuthContext'
 import type { Place } from '../lib/api'
+import { requestFailureMessage } from '../lib/api'
 import { categoryLabel } from '../lib/categoryLabels'
 import { dateRangeLabel } from '../lib/dateLabels'
 import { TripSharingControls } from '../components/TripSharingControls'
@@ -13,12 +14,12 @@ export function MyFavoritesPage() {
   const { session } = useAuth()
   const [trips, setTrips] = useState<Trip[]>([])
   const [tripsLoading, setTripsLoading] = useState(true)
-  const [tripsError, setTripsError] = useState(false)
+  const [tripsError, setTripsError] = useState('')
   const token = session?.access_token ?? ''
   const loadTrips = useCallback(async () => {
     if (!token) return
-    setTripsLoading(true); setTripsError(false)
-    try { setTrips(await listTrips(token)) } catch { setTripsError(true) }
+    setTripsLoading(true); setTripsError('')
+    try { setTrips(await listTrips(token)) } catch (cause) { setTripsError(requestFailureMessage(cause, '여행 목록을 불러오지 못했습니다.')) }
     finally { setTripsLoading(false) }
   }, [token])
   useEffect(() => { void loadTrips() }, [loadTrips])
@@ -36,7 +37,7 @@ export function MyFavoritesPage() {
   return <main className="catalog-page">
     <header className="catalog-heading"><h1>내 여행</h1><p>여행 일정과 즐겨찾기를 모아볼 수 있습니다.</p></header>
     <section className="my-trips-section" aria-labelledby="trips-title"><div className="section-heading"><div><h2 id="trips-title">여행 일정</h2><p>저장한 일정을 이어서 편집하세요.</p></div><Link className="trip-primary" to="/trips/new">+ 새 여행 만들기</Link></div>
-      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다.</p> : tripsError ? <p className="data-message" role="alert">여행 목록을 불러오지 못했습니다. <button onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <p className="data-message">저장한 여행 일정이 없습니다. 새 여행을 만들어 보세요.</p> : <div className="my-trip-grid">{trips.map(trip => <article className="my-trip-card" key={trip.id}><Link to={`/trips/${trip.id}`}><strong>{trip.title}</strong></Link><span>{dateRangeLabel(trip.start_date, trip.end_date)}</span><small>{trip.items.length}개 장소 · <Link to={`/trips/${trip.id}`}>일정 편집 →</Link></small><TripSharingControls trip={trip} accessToken={token} compact /></article>)}</div>}
+      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p> : tripsError ? <p className="data-message" role="alert">{tripsError} <button onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <p className="data-message">저장한 여행 일정이 없습니다. 새 여행을 만들어 보세요.</p> : <div className="my-trip-grid">{trips.map(trip => <article className="my-trip-card" key={trip.id}><Link to={`/trips/${trip.id}`}><strong>{trip.title}</strong></Link><span>{dateRangeLabel(trip.start_date, trip.end_date)}</span><small>{trip.items.length}개 장소 · <Link to={`/trips/${trip.id}`}>일정 편집 →</Link></small><TripSharingControls trip={trip} accessToken={token} compact /></article>)}</div>}
     </section>
     <section aria-labelledby="favorites-title">
       <div className="section-heading"><div><h2 id="favorites-title">즐겨찾기</h2><p>나중에 다시 보고 싶은 장소</p></div><Link className="section-more" to="/explore">여행지 탐색</Link></div>

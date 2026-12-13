@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { createTrip } from '../lib/trips'
+import { requestFailureMessage } from '../lib/api'
 
 export function NewTripPage() {
   const { session } = useAuth()
@@ -19,7 +20,7 @@ export function NewTripPage() {
     try {
       const trip = await createTrip({ title: title.trim(), start_date: start, end_date: end }, session.access_token)
       navigate(`/trips/${trip.id}`)
-    } catch { setError('여행을 저장하지 못했습니다. 다시 시도해 주세요.') }
+    } catch (cause) { setError(cause instanceof Error && cause.name === 'TimeoutError' ? '저장 결과를 확인하지 못했습니다. 다시 만들기 전에 내 여행 목록에서 생성 여부를 확인해 주세요.' : requestFailureMessage(cause, '여행을 저장하지 못했습니다. 다시 시도해 주세요.')) }
     finally { setBusy(false) }
   }
   return <main className="catalog-page trip-new"><Link className="back-link" to="/my-trips">‹ 내 여행</Link>
