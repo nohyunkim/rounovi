@@ -1,12 +1,12 @@
-import { lazy, Suspense } from 'react'
-import { Outlet, Route, Routes } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { Link, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from '../auth/AuthContext'
 import { FavoritesProvider } from '../auth/FavoritesContext'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { ContentState } from '../components/ContentState'
 import { SiteHeader } from '../components/SiteHeader'
 import { LandingPage } from '../pages/LandingPage'
-import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { NotFoundPage } from '../pages/NotFoundPage'
 
 const AuthPage = lazy(() => import('../auth/AuthPages').then(module => ({ default: module.AuthPage })))
 const AuthCallbackPage = lazy(() => import('../auth/AuthPages').then(module => ({ default: module.AuthCallbackPage })))
@@ -22,16 +22,27 @@ const TripEditorPage = lazy(() => import('../pages/TripEditorPage').then(module 
 const SharedTripPage = lazy(() => import('../pages/SharedTripPage').then(module => ({ default: module.SharedTripPage })))
 
 function AppLayout() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const routeTitle = pathname === '/explore' || pathname === '/places' ? '여행지 탐색'
+      : pathname.startsWith('/regions/') ? '지역 여행지'
+      : pathname === '/events' ? '축제·행사'
+      : pathname === '/my-trips' ? '내 여행'
+      : pathname === '/trips/new' ? '새 여행 만들기'
+      : pathname.startsWith('/trips/') ? '여행 일정 편집'
+      : pathname.startsWith('/share/') ? '공유 여행 일정'
+      : pathname === '/auth/login' ? '로그인'
+      : pathname === '/auth/callback' ? '로그인 확인'
+      : pathname === '/auth/signup' ? '시작하기' : null
+    if (routeTitle) document.title = `${routeTitle} | ROUNOVI`
+  }, [pathname])
   return <>
     <SiteHeader />
     <Suspense fallback={<main className="route-loading"><ContentState kind="loading" title="페이지를 불러오는 중입니다." /></main>}><Outlet /></Suspense>
-    <footer className="site-footer"><span>ROUNOVI</span><span>여행을 가깝게, 더 편리하게.</span></footer>
+    <footer className="site-footer"><div><strong>ROUNOVI</strong><p>국내 여행지를 찾고 나만의 일정을 만드세요.</p><small>관광지·행사 정보: 한국관광공사 TourAPI. 장소별 사진 출처는 상세 화면에서 확인할 수 있습니다.</small></div><nav aria-label="푸터 메뉴"><Link to="/places">관광지 탐색</Link><Link to="/guides">여행 가이드</Link><Link to="/my-trips">내 여행</Link></nav></footer>
   </>
 }
 
-function Stub({ title, phase, detail }: { title: string; phase: string; detail: string }) {
-  return <PlaceholderPage title={title} phase={phase} detail={detail} />
-}
 
 export function App() {
   return <AuthProvider><FavoritesProvider><Routes>
@@ -49,7 +60,7 @@ export function App() {
       <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /><Route path="/trips/new" element={<NewTripPage />} /><Route path="/trips/:id" element={<Suspense fallback={<main className="route-loading" role="status">여행 일정을 불러오는 중입니다.</main>}><TripEditorPage /></Suspense>} /></Route>
       <Route path="/share/:token" element={<Suspense fallback={<main className="route-loading" role="status">공유 일정을 불러오는 중입니다.</main>}><SharedTripPage /></Suspense>} />
       <Route path="/share" element={<Suspense fallback={<main className="route-loading" role="status">공유 일정을 불러오는 중입니다.</main>}><SharedTripPage /></Suspense>} />
-      <Route path="*" element={<Stub title="페이지를 찾을 수 없습니다" phase="404" detail="요청한 주소가 존재하지 않습니다." />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes></FavoritesProvider></AuthProvider>
 }

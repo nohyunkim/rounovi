@@ -42,7 +42,7 @@ export function ExplorePage() {
   const [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    listPlaces({ page_size: 12, sort: 'updated' }, controller.signal)
+    listPlaces({ category: 'NA', page_size: 12, sort: 'updated' }, controller.signal)
       .then((data) => { setPlaces([...data.items.filter(place => place.image), ...data.items.filter(place => !place.image)].slice(0, 4)); setState('ready') })
       .catch((error) => { if (error.name !== 'AbortError') setState('error') })
     return () => controller.abort()
@@ -64,8 +64,8 @@ export function ExplorePage() {
     <div className="explore-content">
       <section className="destination-section" aria-labelledby="destinations-title">
         <div className="section-heading"><div>
-          <h2 id="destinations-title">지금, 이런 여행지는 어때요?</h2>
-          <p>한국관광공사 관광정보 · 최근 수정된 여행지</p>
+          <h2 id="destinations-title">자연 풍경부터 찾아보세요</h2>
+          <p>한국관광공사 관광정보 · 최근 수정된 자연 여행지</p>
         </div><Link className="section-more" to="/places">전체보기 <span aria-hidden="true">→</span></Link></div>
         {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 불러오는 중입니다." />}
         {state === 'error' && <ContentState kind="error" title="여행지 정보를 불러오지 못했습니다." onRetry={() => { setState('loading'); setRetry(retry + 1) }} />}

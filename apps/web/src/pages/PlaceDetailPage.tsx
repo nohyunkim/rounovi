@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ContentState } from '../components/ContentState'
+import { AddPlaceToTrip } from '../components/AddPlaceToTrip'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { TourismPhoto } from '../components/TourismPhoto'
 import { getPlace, listEvents, type Place, type TourismEvent } from '../lib/api'
@@ -13,8 +14,8 @@ const usageLabels: Record<string, string> = {
 }
 
 function descriptionParagraphs(description: string): string[] {
-  const cleaned = description.replace(/\s*▲/g, '\n• ')
-  const sentences = cleaned.split(/(?<=[.!?])\s+(?=[가-힣A-Z“"•])/)
+  const cleaned = description.replace(/\s*[▲•]\s*/g, '\n• ').replace(/\r/g, '\n')
+  const sentences = cleaned.split(/\n+|(?<=[.!?])\s+(?=[가-힣A-Z“"•])/).map(part => part.trim()).filter(Boolean)
   const paragraphs: string[] = []
   for (let index = 0; index < sentences.length; index += 2) paragraphs.push(sentences.slice(index, index + 2).join(' '))
   return paragraphs
@@ -71,7 +72,7 @@ export function PlaceDetailPage() {
       {state === 'ready' && place && <>
         <header className="place-heading">
           <div className="place-heading-copy"><p className="place-category">{place.category_name || '관광 정보'}{addressRegion && <><span aria-hidden="true"> / </span>{addressRegion}</>}</p><h1>{place.name}</h1>{place.address && <p className="place-heading-address">{place.address}</p>}</div>
-          <FavoriteButton place={place} showLabel className="detail-favorite-button" />
+          <div className="place-heading-actions"><FavoriteButton place={place} showLabel className="detail-favorite-button" /><AddPlaceToTrip place={place} /></div>
         </header>
         {place.image ? <figure className="place-hero-photo"><TourismPhoto image={place.image} alt={place.name} loading="eager" /><figcaption>{place.image.credit} · {place.image.license_type}</figcaption></figure>
           : <div className="place-photo-unavailable"><TourismPhoto image={null} alt="" /></div>}
@@ -82,7 +83,7 @@ export function PlaceDetailPage() {
           <aside className="place-facts" aria-label="방문 정보"><h2>방문 정보</h2><dl>
             {period && <div><dt>행사 기간</dt><dd>{displayDate(period.start_date)} – {displayDate(period.end_date)}<small>{period.status === 'ongoing' ? '진행 중' : '예정'}</small></dd></div>}
             {place.address && <div><dt>주소</dt><dd>{place.address}</dd></div>}
-            {usage.map(([key, value]) => <div key={key}><dt>{usageLabels[key] || key}</dt><dd>{value}</dd></div>)}
+            {usage.map(([key, value]) => <div key={key}><dt>{usageLabels[key] || '추가 안내'}</dt><dd>{value}</dd></div>)}
           </dl>{!place.address && !period && usage.length === 0 && <p>제공된 방문 정보가 없습니다.</p>}</aside>
         </div>
         {place.latitude !== null && place.longitude !== null && <section className="place-location" aria-labelledby="place-location-title"><div><p className="place-section-label">찾아가기</p><h2 id="place-location-title">위치</h2><p>{place.address || '지도에서 장소 위치를 확인하세요.'}</p></div><Suspense fallback={<div className="place-map-loading" role="status">지도를 불러오는 중입니다.</div>}><PlaceLocationMap latitude={place.latitude} longitude={place.longitude} name={place.name} /></Suspense></section>}
