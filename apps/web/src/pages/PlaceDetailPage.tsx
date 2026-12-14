@@ -87,7 +87,7 @@ export function PlaceDetailPage() {
           </dl>{!place.address && !period && usage.length === 0 && <p>제공된 방문 정보가 없습니다.</p>}</aside>
         </div>
         {place.latitude !== null && place.longitude !== null && <section className="place-location" aria-labelledby="place-location-title"><div><p className="place-section-label">찾아가기</p><h2 id="place-location-title">위치</h2><p>{place.address || '지도에서 장소 위치를 확인하세요.'}</p></div><Suspense fallback={<div className="place-map-loading" role="status">지도를 불러오는 중입니다.</div>}><PlaceLocationMap latitude={place.latitude} longitude={place.longitude} name={place.name} /></Suspense></section>}
-        <p className="place-source-note">정보 출처: {place.source}{place.image && ` · 사진: ${place.image.credit} (${place.image.license_type})`}</p>
+        <p className="place-source-note">정보 출처: {place.source}</p>
       </>}
     </div>
   </main>

@@ -11,7 +11,7 @@ export function ContentState({ kind, title, description, onRetry, variant = 'com
     return <div className={`content-state content-state-loading is-${variant}`} role="status" aria-label={title || '콘텐츠를 불러오는 중입니다.'}>
       <span className="sr-only">{title || '콘텐츠를 불러오는 중입니다.'}</span>
       {description && <p className="content-loading-note">{description}</p>}
-      {variant === 'cards' ? <div className="content-skeleton-grid">{[0, 1, 2].map(index => <div className="content-skeleton-card" key={index}><span /><i /><i /></div>)}</div>
+      {variant === 'cards' ? <div className="content-skeleton-grid">{[0, 1, 2, 3].map(index => <div className="content-skeleton-card" key={index}><span /><i /><i /></div>)}</div>
         : variant === 'list' ? <div className="content-skeleton-list">{[0, 1, 2].map(index => <div key={index}><i /><i /><i /></div>)}</div>
         : variant === 'detail' ? <div className="content-skeleton-detail"><span /><div><i /><i /><i /></div></div>
           : <div className="content-skeleton-lines"><i /><i /><i /></div>}

@@ -6,7 +6,7 @@ import { PlaceCard } from '../components/PlaceCard'
 import { listPlaces, type Place } from '../lib/api'
 
 const regions = [
-  { name: '제주도', slug: 'jeju' },
+  { name: '제주', slug: 'jeju' },
   { name: '부산', slug: 'busan' },
   { name: '강릉', slug: 'gangneung' },
   { name: '경주', slug: 'gyeongju' },
@@ -51,9 +51,11 @@ export function ExplorePage() {
   return <main className="explore-page">
     <section className="explore-hero" aria-labelledby="explore-title">
       <div className="explore-hero-content">
-        <h1 id="explore-title">다음 여행은<br />어디로 떠나볼까요?</h1>
-        <p>여행지 탐색부터 일정 계획까지,<br />rounovi와 함께 더 편리하게 여행을 준비하세요.</p>
+        <span className="explore-eyebrow">DESTINATION FINDER</span>
+        <h1 id="explore-title">가고 싶은 곳을<br />더 빠르게 찾아보세요</h1>
+        <p>장소 이름으로 검색하거나 지역과 테마를 골라 여행지를 좁혀보세요.</p>
         <TravelSearch />
+        <div className="explore-category-links" aria-label="테마별 여행지"><Link to="/places?category=NA">자연관광</Link><Link to="/places?category=VE">문화관광</Link><Link to="/places?category=EX">체험관광</Link><Link to="/places">모든 여행지 →</Link></div>
         <div className="popular-regions" aria-label="지역 바로가기">
           <span>지역 바로가기</span>
           {regions.map((region) => <Link key={region.slug} to={`/regions/${region.slug}`}>{region.name}</Link>)}
@@ -65,7 +67,7 @@ export function ExplorePage() {
       <section className="destination-section" aria-labelledby="destinations-title">
         <div className="section-heading"><div>
           <h2 id="destinations-title">자연 풍경부터 찾아보세요</h2>
-          <p>한국관광공사 관광정보 · 최근 수정된 자연 여행지</p>
+          <p>바다와 숲, 도시의 풍경에서 여행의 시작을 찾아보세요.</p>
         </div><Link className="section-more" to="/places">전체보기 <span aria-hidden="true">→</span></Link></div>
         {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 불러오는 중입니다." />}
         {state === 'error' && <ContentState kind="error" title="여행지 정보를 불러오지 못했습니다." onRetry={() => { setState('loading'); setRetry(retry + 1) }} />}

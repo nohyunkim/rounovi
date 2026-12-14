@@ -11,7 +11,7 @@ const links = [
 
 export function isNavigationActive(to: string, pathname: string) {
   if (to === '/explore') return ['/explore', '/places', '/regions', '/events'].some(path => pathname === path || pathname.startsWith(`${path}/`))
-  if (to === '/my-trips') return pathname === '/my-trips' || /^\/trips\/(?!new(?:\/|$))/.test(pathname) || pathname.startsWith('/share/')
+  if (to === '/my-trips') return pathname === '/my-trips' || /^\/trips\/(?!new(?:\/|$))/.test(pathname)
   return pathname === to || pathname.startsWith(`${to}/`)
 }
 

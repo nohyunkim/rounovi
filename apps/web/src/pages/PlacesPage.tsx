@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { PlaceCard } from '../components/PlaceCard'
 import { ContentState } from '../components/ContentState'
 import { listCategories, listPlaces, listRegions, requestFailureMessage, type PlacePage, type Region } from '../lib/api'
@@ -65,7 +65,7 @@ export function PlacesPage() {
   }
   const pages = data ? Math.ceil(data.total / data.page_size) : 0
   return <main className="catalog-page">
-    <header className="catalog-heading"><h1>여행지 탐색</h1><p>한국관광공사의 실제 관광정보를 찾아보세요.</p></header>
+    <header className="catalog-heading"><h1>여행지 탐색</h1><p>지역과 테마를 골라 마음에 드는 장소를 찾아보세요.</p></header>
     <form className="catalog-search" role="search" onSubmit={submit}>
       <label className="sr-only" htmlFor="places-query">여행지 검색</label>
       <input id="places-query" type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="어디로 떠나고 싶으신가요?" />
@@ -76,11 +76,11 @@ export function PlacesPage() {
       <label>분류 <select aria-label="분류" value={filters.category} onChange={(event) => update('category', event.target.value)}><option value="">전체</option>{categories.map((category) => <option key={category.code} value={category.code}>{category.name}</option>)}</select></label>
       <label>정렬 <select aria-label="정렬" value={filters.sort} onChange={(event) => update('sort', event.target.value)}><option value="updated">최근 수정순</option><option value="created">최근 등록순</option><option value="title">제목순</option></select></label>
     </div>
-    {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 검색하는 중입니다." description="서버가 깨어나는 중이면 잠시 걸릴 수 있습니다." />}
+    {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 검색하는 중입니다." description="여행지 정보를 불러오고 있습니다. 잠시만 기다려 주세요." />}
     {state === 'error' && <ContentState kind="error" title="검색 결과를 불러오지 못했습니다." description={loadError} onRetry={() => { setState('loading'); setRetry(value => value + 1) }} />}
     {state === 'ready' && data && <>
-      <p className="catalog-count">검색 결과 {data.total.toLocaleString('ko-KR')}건 · {data.page}페이지</p>
-      {data.items.length ? <div className="destination-grid">{data.items.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <ContentState kind="empty" title="검색 결과가 없습니다." description="다른 지역이나 검색어로 다시 찾아보세요." />}
+      <p className="catalog-count">검색 결과 {data.total.toLocaleString('ko-KR')}건{pages > 0 ? ` · ${data.page} / ${pages}페이지` : ''}</p>
+      {data.items.length ? <div className="destination-grid">{data.items.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <div className="catalog-empty"><ContentState kind="empty" title="검색 결과가 없습니다." description="다른 지역이나 검색어로 다시 찾아보세요." /><Link className="ui-button ui-button-secondary" to="/places">검색 조건 초기화</Link></div>}
       {pages > 1 && <nav className="catalog-pagination" aria-label="검색 결과 페이지"><button type="button" disabled={filters.page <= 1} onClick={() => update('page', String(filters.page - 1))}>이전</button><span>{filters.page} / {pages}</span><button type="button" disabled={filters.page >= pages} onClick={() => update('page', String(filters.page + 1))}>다음</button></nav>}
     </>}
   </main>

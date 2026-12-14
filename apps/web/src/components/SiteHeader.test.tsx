@@ -11,6 +11,7 @@ describe('SiteHeader', () => {
     expect(isNavigationActive('/explore', '/events')).toBe(true)
     expect(isNavigationActive('/my-trips', '/trips/trip-id')).toBe(true)
     expect(isNavigationActive('/my-trips', '/trips/new')).toBe(false)
+    expect(isNavigationActive('/my-trips', '/share/public-token')).toBe(false)
     expect(isNavigationActive('/trips/new', '/trips/new')).toBe(true)
     expect(isNavigationActive('/guides', '/guides')).toBe(true)
   })
