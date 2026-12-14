@@ -16,7 +16,7 @@ function renderAuthPage(signup = false) {
 describe('Google auth entry screens', () => {
   it('renders login and keeps OAuth disabled until public Supabase settings exist', () => {
     const html = renderAuthPage()
-    expect(html).toContain('다시 만나 반가워요')
+    expect(html).toContain('여행을 시작해볼까요')
     expect(html).toContain('Google로 계속하기')
     expect(html).toContain('disabled=""')
   })

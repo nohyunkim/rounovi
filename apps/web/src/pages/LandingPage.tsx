@@ -51,16 +51,17 @@ export function LandingPage() {
         <form className="landing-search" role="search" onSubmit={search}>
           <label className="sr-only" htmlFor="landing-query">관광지 검색</label>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 5 5" /></svg>
-          <input id="landing-query" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="지역이나 관광지 이름을 검색하세요" />
+          <input id="landing-query" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="지역이나 여행지 검색" />
           <button type="submit">검색</button>
         </form>
+        <Link className="landing-plan-cta" to="/trips/new">나만의 여행 일정 만들기 <span aria-hidden="true">→</span></Link>
         <div className="landing-quick-links"><span>지금 떠나기 좋은 곳</span>{regions.map(region => <Link key={region.slug} to={`/regions/${region.slug}`}>{region.name}</Link>)}</div>
       </div>
       <figure className="landing-hero-image"><img src="/images/jeju-coast.jpg" alt="제주 성산일출봉과 바다" width="1600" height="1069" fetchPriority="high" /><figcaption>제주 성산일출봉 · Jake Mullins / Unsplash</figcaption></figure>
     </section>
 
     <div className="landing-paths" aria-label="여행 준비 바로가기">
-      <Link to="/places"><strong>관광지 탐색</strong><span>지역과 테마로 장소 찾기</span><span aria-hidden="true">↗</span></Link>
+      <Link to="/places"><strong>여행지 탐색</strong><span>지역과 테마로 장소 찾기</span><span aria-hidden="true">↗</span></Link>
       <Link to="/trips/new"><strong>일정 만들기</strong><span>장소를 날짜별로 정리하기</span><span aria-hidden="true">↗</span></Link>
       <Link to="/guides"><strong>여행 가이드</strong><span>테마별 장소와 준비 팁 보기</span><span aria-hidden="true">↗</span></Link>
     </div>
@@ -71,7 +72,7 @@ export function LandingPage() {
     </section>
 
     <section className="landing-discover" aria-labelledby="landing-discover-title">
-      <div className="landing-section-head"><div><p className="landing-overline">DISCOVER</p><h2 id="landing-discover-title">눈길이 머무는 장소</h2><p>한국관광공사 관광정보에서 최근 수정된 장소입니다.</p></div><Link className="ui-text-link" to="/places">모든 관광지 보기 <span aria-hidden="true">→</span></Link></div>
+      <div className="landing-section-head"><div><p className="landing-overline">DISCOVER</p><h2 id="landing-discover-title">눈길이 머무는 장소</h2><p>사진 속 여행지를 살펴보고 다음 일정에 담아보세요.</p></div><Link className="ui-text-link" to="/places">모든 여행지 보기 <span aria-hidden="true">→</span></Link></div>
       {status === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 불러오는 중입니다." />}
       {status === 'error' && <ContentState kind="error" title="여행지 정보를 불러오지 못했습니다." onRetry={() => { setStatus('loading'); setRetry(value => value + 1) }} />}
       {status === 'ready' && (places.length ? <div className="landing-place-grid">{places.map(place => <Link className="landing-place" key={place.content_id} to={`/places/${place.content_id}`}><span className="landing-place-image"><TourismPhoto image={place.image} alt={place.name} /></span><span className="landing-place-info"><small>{place.address?.split(' ').slice(0, 2).join(' ') || place.category_name || '관광지'}</small><strong>{place.name}</strong><span>{place.category_name || place.address || '장소 정보 보기'}</span><span className="landing-photo-credit">{place.image?.credit} · {place.image?.license_type}</span></span></Link>)}</div> : <ContentState kind="empty" title="사진이 있는 장소를 표시할 수 없습니다." description="전체 관광지에서 다른 장소를 둘러보세요." />)}

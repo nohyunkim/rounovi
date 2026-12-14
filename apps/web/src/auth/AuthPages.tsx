@@ -35,7 +35,7 @@ export function AuthPage({ signup = false }: { signup?: boolean }) {
     <section className="auth-panel" aria-labelledby="auth-title">
       <Link className="site-logo auth-logo" to="/">rounovi<span>.</span></Link>
       <p className="auth-eyebrow">여행을 이어가세요</p>
-      <h1 id="auth-title">{signup ? 'ROUNOVI 시작하기' : '다시 만나 반가워요'}</h1>
+      <h1 id="auth-title">{signup ? 'ROUNOVI 시작하기' : '여행을 시작해볼까요'}</h1>
       <p className="auth-intro">Google 계정으로 로그인하고 관심 장소와 여행 일정을 한곳에 보관하세요.</p>
       {!configured && <p className="auth-notice" role="status">로그인 설정이 아직 완료되지 않았습니다.</p>}
       {error && <p className="auth-error" role="alert">{error}</p>}
