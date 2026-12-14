@@ -9,6 +9,17 @@ import { dateRangeLabel } from '../lib/dateLabels'
 import { TripSharingControls } from '../components/TripSharingControls'
 import { listTrips, type Trip } from '../lib/trips'
 
+export function splitTripsByDate(trips: Trip[], today: string) {
+  return {
+    upcoming: trips.filter(trip => trip.end_date >= today),
+    past: trips.filter(trip => trip.end_date < today),
+  }
+}
+
+function TripCards({ trips, token }: { trips: Trip[]; token: string }) {
+  return <div className="my-trip-grid">{trips.map(trip => <article className="my-trip-card" key={trip.id}><Link to={`/trips/${trip.id}`}><strong>{trip.title}</strong></Link><span>{dateRangeLabel(trip.start_date, trip.end_date)}</span><small>{trip.items.length}개 장소 · <Link to={`/trips/${trip.id}`}>일정 편집 →</Link></small><TripSharingControls trip={trip} accessToken={token} compact /></article>)}</div>
+}
+
 export function MyFavoritesPage() {
   const { favorites, loading, error, toggle, refresh } = useFavorites()
   const { session } = useAuth()
@@ -16,6 +27,8 @@ export function MyFavoritesPage() {
   const [tripsLoading, setTripsLoading] = useState(true)
   const [tripsError, setTripsError] = useState('')
   const token = session?.access_token ?? ''
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+  const tripGroups = splitTripsByDate(trips, today)
   const loadTrips = useCallback(async () => {
     if (!token) return
     setTripsLoading(true); setTripsError('')
@@ -37,7 +50,10 @@ export function MyFavoritesPage() {
   return <main className="catalog-page">
     <header className="catalog-heading"><h1>내 여행</h1><p>여행 일정과 즐겨찾기를 모아볼 수 있습니다.</p></header>
     <section className="my-trips-section" aria-labelledby="trips-title"><div className="section-heading"><div><h2 id="trips-title">여행 일정</h2><p>저장한 일정을 이어서 편집하세요.</p></div><Link className="trip-primary" to="/trips/new">+ 새 여행 만들기</Link></div>
-      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p> : tripsError ? <p className="data-message" role="alert">{tripsError} <button onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <p className="data-message">저장한 여행 일정이 없습니다. 새 여행을 만들어 보세요.</p> : <div className="my-trip-grid">{trips.map(trip => <article className="my-trip-card" key={trip.id}><Link to={`/trips/${trip.id}`}><strong>{trip.title}</strong></Link><span>{dateRangeLabel(trip.start_date, trip.end_date)}</span><small>{trip.items.length}개 장소 · <Link to={`/trips/${trip.id}`}>일정 편집 →</Link></small><TripSharingControls trip={trip} accessToken={token} compact /></article>)}</div>}
+      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p> : tripsError ? <p className="data-message" role="alert">{tripsError} <button onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <p className="data-message">저장한 여행 일정이 없습니다. 새 여행을 만들어 보세요.</p> : <div className="my-trip-groups">
+        <section aria-labelledby="upcoming-trips-title"><h3 id="upcoming-trips-title">다가오는 여행 <span>{tripGroups.upcoming.length}</span></h3>{tripGroups.upcoming.length ? <TripCards trips={tripGroups.upcoming} token={token} /> : <p className="data-message">예정된 여행이 없습니다. 새로운 일정을 만들어 보세요.</p>}</section>
+        {tripGroups.past.length > 0 && <section aria-labelledby="past-trips-title"><h3 id="past-trips-title">지난 여행 <span>{tripGroups.past.length}</span></h3><TripCards trips={tripGroups.past} token={token} /></section>}
+      </div>}
     </section>
     <section aria-labelledby="favorites-title">
       <div className="section-heading"><div><h2 id="favorites-title">즐겨찾기</h2><p>나중에 다시 보고 싶은 장소</p></div><Link className="section-more" to="/explore">여행지 탐색</Link></div>
