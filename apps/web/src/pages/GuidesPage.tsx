@@ -49,7 +49,7 @@ export function GuidesPage() {
   const activeTheme = themes.find(item => item.id === theme) ?? themes[0]
 
   return <main className="guides-page">
-    <header className="guides-intro"><div><p className="guides-kicker">여행 가이드</p><h1>관심 있는 테마에서<br />다음 여행지를 찾아보세요</h1><p>자연, 문화, 체험으로 국내 관광지를 살펴보고 여행 준비에 필요한 내용을 확인하세요.</p></div><Link className="ui-text-link" to="/explore">관광지 탐색 <span aria-hidden="true">→</span></Link></header>
+    <header className="guides-intro"><div><p className="guides-kicker">여행 가이드</p><h1>관심 있는 테마에서<br />다음 여행지를 찾아보세요</h1><p>자연, 문화, 체험으로 국내 여행지를 살펴보고 여행 준비에 필요한 내용을 확인하세요.</p></div><Link className="ui-text-link" to="/explore">여행지 탐색 <span aria-hidden="true">→</span></Link></header>
 
     <section className="guide-themes" aria-labelledby="guide-theme-heading">
       <div className="guides-section-heading"><h2 id="guide-theme-heading">테마별 관광지</h2><p>자연, 문화, 체험 중 관심 있는 여행지를 살펴보세요.</p></div>

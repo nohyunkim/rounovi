@@ -27,7 +27,7 @@ export function SharedTripPage() {
     if (notFound) document.title = '공유 일정을 찾을 수 없습니다 | ROUNOVI'
     else if (trip) document.title = `${trip.title} | ROUNOVI`
   }, [notFound, trip])
-  if (loading) return <main className="catalog-page"><p className="data-message" role="status">공유 일정을 불러오고 있습니다. 서버가 깨어나는 중이면 잠시 걸릴 수 있습니다.</p></main>
+  if (loading) return <main className="catalog-page"><p className="data-message" role="status">공유 일정을 불러오고 있습니다. 잠시만 기다려 주세요.</p></main>
   if (!trip) return <main className="not-found-page"><h1>{notFound ? '공유 일정을 찾을 수 없습니다' : '공유 일정을 열 수 없습니다'}</h1><p role="alert">{error}</p><div>{!notFound && <button className="ui-button ui-button-secondary" onClick={() => void load()}>다시 시도</button>}<Link className="ui-button ui-button-primary" to="/">홈으로</Link></div></main>
   const dates: string[] = []
   const cursor = new Date(`${trip.start_date}T12:00:00Z`)
