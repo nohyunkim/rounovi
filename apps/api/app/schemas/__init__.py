@@ -1,1 +1,1 @@
-"""Pydantic response schemas for future API endpoints."""
+"""Pydantic response schemas for API endpoints."""

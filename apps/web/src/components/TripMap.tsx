@@ -41,5 +41,5 @@ export function TripMap({ items, selectedId, onSelect }: { items: TripItem[]; se
     else if (coordinates.length > 1) instance.fitBounds(coordinates, { padding: [28, 28], maxZoom: 13 })
     setTimeout(() => instance.invalidateSize(), 0)
   }, [items, selectedId, onSelect])
-  return <div className="trip-map-wrap"><div ref={node} className="trip-map" aria-label="선택 날짜의 관광지 지도" />{tileFailed ? <div className="trip-map-fallback" role="status"><strong>지도를 표시할 수 없습니다.</strong><span>장소 목록에서 이름과 주소를 확인할 수 있습니다.</span></div> : !items.some(item => item.latitude != null && item.longitude != null) && <p className="trip-map-empty">좌표가 있는 장소를 추가하면 지도에 표시됩니다.</p>}</div>
+  return <div className="trip-map-wrap"><div ref={node} className="trip-map" aria-label="선택 날짜의 여행지 지도" />{tileFailed ? <div className="trip-map-fallback" role="status"><strong>지도를 표시할 수 없습니다.</strong><span>장소 목록에서 이름과 주소를 확인할 수 있습니다.</span></div> : !items.some(item => item.latitude != null && item.longitude != null) && <p className="trip-map-empty">위치 정보가 있는 장소를 추가하면 지도에 표시됩니다.</p>}</div>
 }

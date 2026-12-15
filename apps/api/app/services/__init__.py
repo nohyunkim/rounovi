@@ -1,1 +1,1 @@
-"""External tourism data adapters."""
+"""Tourism data adapters and place persistence services."""

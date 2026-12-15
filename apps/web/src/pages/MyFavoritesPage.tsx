@@ -18,7 +18,7 @@ export function splitTripsByDate(trips: Trip[], today: string) {
 
 function TripCards({ trips, token, past = false }: { trips: Trip[]; token: string; past?: boolean }) {
   return <div className="my-trip-grid">{trips.map(trip => <article className={`my-trip-card${past ? ' is-past' : ''}`} key={trip.id}>
-    <div className="my-trip-card-head"><span className="my-trip-stage">{past ? '다녀온 여행' : '다가오는 여행'}</span><span className="my-trip-date">{dateRangeLabel(trip.start_date, trip.end_date)}</span></div>
+    <div className="my-trip-card-head"><span className="my-trip-stage">{past ? '지난 여행' : '예정된 여행'}</span><span className="my-trip-date">{dateRangeLabel(trip.start_date, trip.end_date)}</span></div>
     <Link className="my-trip-title" to={`/trips/${trip.id}`}>{trip.title}</Link>
     <p className="my-trip-meta">{trip.items.length}개 장소를 담은 일정</p>
     <Link className="my-trip-edit" to={`/trips/${trip.id}`}>일정 열고 편집하기 <span aria-hidden="true">→</span></Link>
@@ -56,7 +56,7 @@ export function MyFavoritesPage() {
   return <main className="catalog-page">
     <header className="catalog-heading"><h1>내 여행</h1><p>여행 일정과 즐겨찾기를 모아볼 수 있습니다.</p></header>
     <section className="my-trips-section" aria-labelledby="trips-title"><div className="section-heading"><div><h2 id="trips-title">여행 일정</h2><p>저장한 일정을 이어서 편집하세요.</p></div><Link className="trip-primary" to="/trips/new">+ 새 여행 만들기</Link></div>
-      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다. 잠시만 기다려 주세요.</p> : tripsError ? <p className="data-message" role="alert">{tripsError} <button onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <div className="my-empty-state"><strong>첫 여행 일정을 만들어 보세요</strong><p>가고 싶은 장소와 날짜를 정하면 나만의 여행 계획을 시작할 수 있습니다.</p><Link className="trip-primary" to="/trips/new">새 여행 만들기</Link></div> : <div className="my-trip-groups">
+      {tripsLoading ? <p className="data-message" role="status">여행 목록을 불러오고 있습니다. 잠시만 기다려 주세요.</p> : tripsError ? <p className="data-message" role="alert">{tripsError} <button type="button" onClick={() => void loadTrips()}>다시 시도</button></p> : trips.length === 0 ? <div className="my-empty-state"><strong>첫 여행 일정을 만들어 보세요</strong><p>가고 싶은 장소와 날짜를 정하면 나만의 여행 계획을 시작할 수 있습니다.</p><Link className="trip-primary" to="/trips/new">새 여행 만들기</Link></div> : <div className="my-trip-groups">
         <section aria-labelledby="upcoming-trips-title"><h3 id="upcoming-trips-title">다가오는 여행 <span>{tripGroups.upcoming.length}</span></h3>{tripGroups.upcoming.length ? <TripCards trips={tripGroups.upcoming} token={token} /> : <p className="data-message">예정된 여행이 없습니다. 새로운 일정을 만들어 보세요.</p>}</section>
         {tripGroups.past.length > 0 && <section aria-labelledby="past-trips-title"><h3 id="past-trips-title">지난 여행 <span>{tripGroups.past.length}</span></h3><TripCards trips={tripGroups.past} token={token} past /></section>}
       </div>}

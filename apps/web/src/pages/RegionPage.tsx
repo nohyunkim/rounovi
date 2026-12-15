@@ -35,7 +35,7 @@ export function RegionPage() {
     {state === 'ready' && region && <>
       <header className={`region-heading${regionPhotos[slug] ? ' has-photo' : ''}`} style={regionPhotos[slug] ? { backgroundImage: `linear-gradient(90deg, rgba(13, 30, 28, .76), rgba(13, 30, 28, .08)), url("${regionPhotos[slug].image}")` } : undefined}><span>여행지 탐색 / 지역</span><h1>{region.name}</h1><p>{region.introduction}</p>{regionPhotos[slug] && <small className="region-photo-credit">{regionPhotos[slug].credit}</small>}</header>
       <div className="section-heading"><div><h2>{region.name}의 여행지</h2><p>한국관광공사 관광정보를 바탕으로 소개합니다.</p></div><Link className="section-more" to={`/places?region=${slug}`}>전체보기 →</Link></div>
-      {places.length ? <div className="destination-grid">{places.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <ContentState kind="empty" title="현재 표시할 관광지가 없습니다." />}
+      {places.length ? <div className="destination-grid">{places.map((place) => <PlaceCard key={place.content_id} place={place} />)}</div> : <ContentState kind="empty" title="현재 표시할 여행지가 없습니다." />}
     </>}
   </main>
 }

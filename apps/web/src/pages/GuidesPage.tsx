@@ -20,7 +20,7 @@ const checklist = [
 export function GuidePlaceEntry({ place, index, themeLabel }: { place: Place; index: number; themeLabel: string }) {
   return <article className={`guide-place${place.image ? ' has-photo' : ' no-photo'}`}>
     <span className="guide-place-index">{String(index + 1).padStart(2, '0')}</span>
-    {place.image ? <Link className="guide-place-photo" to={`/places/${place.content_id}`}><TourismPhoto image={place.image} alt={place.name} /></Link> : <span className="guide-place-photo-empty" aria-hidden="true">{place.category_name || themeLabel}</span>}
+    {place.image && <Link className="guide-place-photo" to={`/places/${place.content_id}`}><TourismPhoto image={place.image} alt={place.name} /></Link>}
     <div className="guide-place-copy"><small>{place.category_name || themeLabel}{place.address ? ` · ${place.address.split(' ').slice(0, 2).join(' ')}` : ''}</small><h3><Link to={`/places/${place.content_id}`}>{place.name}</Link></h3><p>{place.description || place.address || '상세 페이지에서 장소 정보를 확인하세요.'}</p><Link className="guide-place-link" to={`/places/${place.content_id}`}>장소 정보 보기 <span aria-hidden="true">→</span></Link></div>
   </article>
 }
@@ -52,7 +52,7 @@ export function GuidesPage() {
     <header className="guides-intro"><div><p className="guides-kicker">여행 가이드</p><h1>관심 있는 테마에서<br />다음 여행지를 찾아보세요</h1><p>자연, 문화, 체험으로 국내 여행지를 살펴보고 여행 준비에 필요한 내용을 확인하세요.</p></div><Link className="ui-text-link" to="/explore">여행지 탐색 <span aria-hidden="true">→</span></Link></header>
 
     <section className="guide-themes" aria-labelledby="guide-theme-heading">
-      <div className="guides-section-heading"><h2 id="guide-theme-heading">테마별 관광지</h2><p>자연, 문화, 체험 중 관심 있는 여행지를 살펴보세요.</p></div>
+      <div className="guides-section-heading"><h2 id="guide-theme-heading">테마별 여행지</h2></div>
       <div className="guide-theme-tabs" role="tablist" aria-label="여행 테마">
         {themes.map(item => <button key={item.id} id={`theme-${item.id}`} type="button" role="tab" aria-selected={theme === item.id} aria-controls="guide-place-panel" className={theme === item.id ? 'is-active' : ''} onClick={() => setTheme(item.id)}>{item.label}</button>)}
       </div>

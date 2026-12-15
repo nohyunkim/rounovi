@@ -22,7 +22,7 @@ export interface Trip {
   shared: boolean
   items: TripItem[]
 }
-export interface TripInput { title: string; start_date: string; end_date: string }
+interface TripInput { title: string; start_date: string; end_date: string }
 
 async function request<T>(path: string, token: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetchWithTimeout(buildApiUrl(`/api/v1/me/trips${path}`), {

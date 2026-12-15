@@ -30,7 +30,7 @@ function AppLayout() {
       : pathname === '/my-trips' ? '내 여행'
       : pathname === '/trips/new' ? '새 여행 만들기'
       : pathname.startsWith('/trips/') ? '여행 일정 편집'
-      : pathname.startsWith('/share/') ? '공유 여행 일정'
+      : pathname === '/share' || pathname.startsWith('/share/') ? '공유 여행 일정'
       : pathname === '/auth/login' ? '로그인'
       : pathname === '/auth/callback' ? '로그인 확인'
       : pathname === '/auth/signup' ? '시작하기' : null
@@ -57,9 +57,9 @@ export function App() {
       <Route path="/auth/login" element={<AuthPage />} />
       <Route path="/auth/signup" element={<AuthPage signup />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
-      <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /><Route path="/trips/new" element={<NewTripPage />} /><Route path="/trips/:id" element={<Suspense fallback={<main className="route-loading" role="status">여행 일정을 불러오는 중입니다.</main>}><TripEditorPage /></Suspense>} /></Route>
-      <Route path="/share/:token" element={<Suspense fallback={<main className="route-loading" role="status">공유 일정을 불러오는 중입니다.</main>}><SharedTripPage /></Suspense>} />
-      <Route path="/share" element={<Suspense fallback={<main className="route-loading" role="status">공유 일정을 불러오는 중입니다.</main>}><SharedTripPage /></Suspense>} />
+      <Route element={<ProtectedRoute />}><Route path="/my-trips" element={<MyFavoritesPage />} /><Route path="/trips/new" element={<NewTripPage />} /><Route path="/trips/:id" element={<Suspense fallback={<main className="route-loading"><ContentState kind="loading" title="여행 일정을 불러오는 중입니다." /></main>}><TripEditorPage /></Suspense>} /></Route>
+      <Route path="/share/:token" element={<Suspense fallback={<main className="route-loading"><ContentState kind="loading" title="공유 일정을 불러오는 중입니다." /></main>}><SharedTripPage /></Suspense>} />
+      <Route path="/share" element={<Suspense fallback={<main className="route-loading"><ContentState kind="loading" title="공유 일정을 불러오는 중입니다." /></main>}><SharedTripPage /></Suspense>} />
       <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes></FavoritesProvider></AuthProvider>

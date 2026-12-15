@@ -73,7 +73,7 @@ export function PlacesPage() {
     </form>
     <div className="catalog-filters">
       <label>지역 <select aria-label="지역" value={filters.region} onChange={(event) => update('region', event.target.value)}><option value="">전체</option>{regions.map((region) => <option key={region.slug} value={region.slug}>{region.name}</option>)}</select></label>
-      <label>분류 <select aria-label="분류" value={filters.category} onChange={(event) => update('category', event.target.value)}><option value="">전체</option>{categories.map((category) => <option key={category.code} value={category.code}>{category.name}</option>)}</select></label>
+      <label>테마 <select aria-label="테마" value={filters.category} onChange={(event) => update('category', event.target.value)}><option value="">전체</option>{categories.map((category) => <option key={category.code} value={category.code}>{category.name}</option>)}</select></label>
       <label>정렬 <select aria-label="정렬" value={filters.sort} onChange={(event) => update('sort', event.target.value)}><option value="updated">최근 수정순</option><option value="created">최근 등록순</option><option value="title">제목순</option></select></label>
     </div>
     {state === 'loading' && <ContentState kind="loading" variant="cards" title="여행지를 검색하는 중입니다." description="여행지 정보를 불러오고 있습니다. 잠시만 기다려 주세요." />}

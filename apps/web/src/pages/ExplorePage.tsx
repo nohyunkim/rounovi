@@ -79,7 +79,7 @@ export function ExplorePage() {
       </section>
 
       <section className="events-section" aria-labelledby="events-title">
-        <div className="section-heading"><div><h2 id="events-title">축제 · 행사</h2><p>지역의 새로운 소식을 함께 찾아보세요.</p></div><Link className="section-more" to="/events">전체보기 <span aria-hidden="true">→</span></Link></div>
+        <div className="section-heading"><div><h2 id="events-title">축제·행사</h2><p>지역의 새로운 소식을 함께 찾아보세요.</p></div><Link className="section-more" to="/events">전체보기 <span aria-hidden="true">→</span></Link></div>
         <EventsPanel compact />
       </section>
     </div>

@@ -47,7 +47,6 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
       const data = { title: trip.title, start_date: trip.start_date, end_date: trip.end_date,
         items: trip.items.map(item => ({ ...item, image_url: null, image_credit: null })) }
       downloadTripPdf(await createTripPdf(data), trip.title)
-      setMessage('PDF 파일을 다운로드했습니다.')
     } catch { setMessage('PDF를 만들지 못했습니다. 다시 시도해 주세요.') }
     finally { setPdfBusy(false) }
   }
@@ -61,7 +60,7 @@ export function TripSharingControls({ trip, accessToken, compact = false }: { tr
     {url && <div className="trip-share-link"><label>읽기 전용 링크<input readOnly value={url} onFocus={event => event.currentTarget.select()} /></label><button type="button" className="trip-secondary" onClick={() => void copy()}>복사</button><a className="trip-secondary" href={url} target="_blank" rel="noopener noreferrer">열기</a></div>}
     {active && !url && <p className="trip-sharing-hint" role="status">공유는 활성 상태지만 이 브라우저에는 링크가 저장되어 있지 않습니다. 기존 링크는 복구할 수 없습니다. 링크 재발급 시 이전 링크가 즉시 무효화됩니다.</p>}
     {active && url && <p className="trip-sharing-hint">다른 기기에서 링크를 재발급했다면 이 링크는 더 이상 열리지 않을 수 있습니다. 공유 중지나 재발급 시 이전 링크가 즉시 무효화됩니다.</p>}
-    {pdfBusy && <p className="trip-sharing-hint" role="status">PDF를 준비하고 있습니다. 처음에는 파일을 불러오는 데 시간이 걸릴 수 있습니다.</p>}
+    {pdfBusy && <p className="trip-sharing-hint" role="status">PDF를 준비하고 있습니다. 처음 생성할 때는 잠시 걸릴 수 있습니다.</p>}
     {message && <p className="trip-feedback" role="status">{message}</p>}
   </div>
 }
