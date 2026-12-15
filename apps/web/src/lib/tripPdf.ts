@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFPage } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
+import { categoryLabel } from './categoryLabels'
 import type { PublicTrip } from './trips'
 
 const PAGE_WIDTH = 595.28
@@ -93,7 +94,7 @@ export async function createTripPdf(trip: PublicTrip): Promise<Uint8Array> {
       ensure(nameLines.length * 19 + 36)
       for (const line of nameLines) { draw(line, MARGIN + 9, y, 12); y -= 19 }
       if (item.address) lines(item.address, 9.5, 15, MUTED, 18)
-      if (item.category) lines(item.category, 9.5, 15, MUTED, 18)
+      if (item.category) lines(categoryLabel(item.category), 9.5, 15, MUTED, 18)
       y -= 13
     }
     y -= 9

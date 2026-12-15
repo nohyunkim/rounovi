@@ -85,7 +85,6 @@ input, select { color: var(--ink); }
 .my-trip-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
 .my-trip-card { gap: 8px; border-color: var(--line); border-radius: 5px; box-shadow: none; }
 .my-trip-card:hover { border-color: var(--brand); }
-.my-trip-card > a strong { display: block; overflow-wrap: anywhere; color: var(--ink); font-size: 19px; line-height: 1.4; }
 .my-trip-card .trip-sharing-actions { align-items: center; }
 .my-trip-card .trip-primary, .my-trip-card .trip-secondary { min-height: 36px; padding: 7px 9px; font-size: 12px; }
 .favorite-row p { overflow-wrap: anywhere; }
@@ -162,7 +161,7 @@ input, select { color: var(--ink); }
 .landing-theme-links a:hover { border-color: var(--ocean); color: var(--ocean); }
 .landing-journey { background: #f2f6f6; }
 .landing-journey-inner { max-width: 1240px; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); gap: 55px; padding: 54px 30px; }
-.landing-journey-copy > p:not(.landing-overline):not(.landing-journey-footnote) { max-width: 520px; margin: 15px 0 24px; }
+.landing-journey-copy > p:not(.landing-overline) { max-width: 520px; margin: 15px 0 24px; }
 .landing-journey-image img { height: 255px; border-radius: 4px; }
 .guides-intro { max-width: 1240px; display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 auto; padding: 48px 30px 30px; border-bottom: 1px solid var(--line); }
 .guides-intro h1 { margin: 0; font-size: clamp(30px,3vw,41px); font-weight: 700; line-height: 1.32; letter-spacing: -.045em; }
@@ -185,13 +184,11 @@ input, select { color: var(--ink); }
 .auth-page { min-height: calc(100vh - 130px); padding: 35px 24px; background: #f6f9f9; }
 .auth-layout { width: min(100%,1050px); min-height: 580px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); background: #fff; border: 1px solid var(--line); }
 .auth-panel { width: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(32px,5vw,70px); border: 0; border-radius: 0; box-shadow: none; text-align: left; }
-.auth-logo { margin-bottom: 64px; }
 .auth-eyebrow { margin: 0 0 9px; color: var(--ocean) !important; font-size: 12px !important; font-weight: 700; }
 .auth-panel h1 { font-size: 33px; font-weight: 700; }
 .auth-panel .auth-intro { max-width: 330px; margin: 12px 0 26px; color: var(--muted); font-size: 14px; line-height: 1.7; word-break: keep-all; }
 .google-auth-button { min-height: 54px; margin: 0; border-color: #bfc9cb; border-radius: 4px; font-size: 14px; }
 .google-auth-button svg { width: 20px; height: 20px; flex: none; }
-.auth-help { margin: 14px 0 0; color: var(--muted); font-size: 12px !important; }
 .auth-back-link { margin-top: 54px; color: var(--ocean); }
 .auth-visual { position: relative; min-width: 0; overflow: hidden; background: #c8d6d0; }
 .auth-visual img { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -201,7 +198,6 @@ input, select { color: var(--ink); }
 .auth-visual span { font-size: 13px; }
 .auth-notice, .auth-error { width: 100%; margin: 0 0 14px; border-radius: 3px; }
 .auth-callback-panel { width: min(100%,510px); min-height: 430px; border: 1px solid var(--line); }
-.auth-callback-panel .auth-logo { margin-bottom: 32px; }
 .auth-callback-panel > p { color: var(--muted); line-height: 1.7; }
 .auth-callback-panel .auth-back-link { margin-top: 24px; }
 @media (max-width: 900px) {
@@ -262,7 +258,7 @@ input, select { color: var(--ink); }
   .landing-paths a:last-child { border: 0; }
   .landing-discover { padding: 45px 20px; }
   .landing-place-grid { grid-template-columns: 1fr; gap: 25px; }
-  .landing-place-info strong { font-size: 15px; }
+  .landing-place-info strong { font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
   .landing-place-info > span:not(.landing-photo-credit) { white-space: normal; }
   .landing-theme-section { display: block; margin: 0 20px 48px; padding: 22px 0; }
   .landing-theme-links { margin-top: 17px; }
@@ -281,7 +277,6 @@ input, select { color: var(--ink); }
   .auth-page { min-height: calc(100vh - 120px); display: block; padding: 0; background: #fff; }
   .auth-layout { min-height: 0; display: block; border: 0; }
   .auth-panel { padding: 42px 24px 56px; }
-  .auth-logo { margin-bottom: 55px; }
   .auth-back-link { margin-top: 38px; }
   .auth-visual { display: none; }
   .auth-callback-panel { width: 100%; min-height: 0; border: 0; }
@@ -294,6 +289,6 @@ input, select { color: var(--ink); }
   .landing-search button { min-width: 52px; }
   .landing-paths, .landing-theme-section { margin-right: 16px; margin-left: 16px; }
   .landing-discover, .landing-journey-inner { padding-right: 16px; padding-left: 16px; }
-  .guide-place { grid-template-columns: 20px 92px minmax(0,1fr); gap: 9px; }
+  .guide-place.has-photo { grid-template-columns: 20px 92px minmax(0,1fr); gap: 9px; }
   .guides-intro, .guide-themes, .guide-planning, .guide-checklist { padding-right: 16px; padding-left: 16px; }
 }

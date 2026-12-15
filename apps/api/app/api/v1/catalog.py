@@ -184,7 +184,6 @@ async def place_detail(content_id: str) -> Place:
                 "parking",
                 "usetimeculture",
                 "restdateculture",
-                "usefee",
                 "opentimefood",
             )
             place.usage = {

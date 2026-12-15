@@ -108,7 +108,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   )
   const value = useMemo(() => ({ favorites: visibleFavorites, loading, error, toggle, refresh, isFavorite }),
     [error, isFavorite, loading, refresh, toggle, visibleFavorites])
-  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>
+  return <FavoritesContext.Provider value={value}>{children}{error && <span className="sr-only" role="status">{error}</span>}</FavoritesContext.Provider>
 }
 
 export function useFavorites() {

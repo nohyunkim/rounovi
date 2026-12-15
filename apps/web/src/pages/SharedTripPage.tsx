@@ -28,7 +28,7 @@ export function SharedTripPage() {
     else if (trip) document.title = `${trip.title} | ROUNOVI`
   }, [notFound, trip])
   if (loading) return <main className="catalog-page"><p className="data-message" role="status">공유 일정을 불러오고 있습니다. 잠시만 기다려 주세요.</p></main>
-  if (!trip) return <main className="not-found-page"><h1>{notFound ? '공유 일정을 찾을 수 없습니다' : '공유 일정을 열 수 없습니다'}</h1><p role="alert">{error}</p><div>{!notFound && <button className="ui-button ui-button-secondary" onClick={() => void load()}>다시 시도</button>}<Link className="ui-button ui-button-primary" to="/">홈으로</Link></div></main>
+  if (!trip) return <main className="not-found-page"><h1>{notFound ? '공유 일정을 찾을 수 없습니다' : '공유 일정을 열 수 없습니다'}</h1><p role="alert">{error}</p><div>{!notFound && <button className="ui-button ui-button-secondary" type="button" onClick={() => void load()}>다시 시도</button>}<Link className="ui-button ui-button-primary" to="/">홈으로</Link></div></main>
   const dates: string[] = []
   const cursor = new Date(`${trip.start_date}T12:00:00Z`)
   const end = new Date(`${trip.end_date}T12:00:00Z`)
@@ -44,10 +44,10 @@ export function SharedTripPage() {
     finally { setPdfBusy(false) }
   }
   return <main className="trip-editor shared-trip">
-    <div className="trip-editor-heading"><div><span className="trip-eyebrow">공유 여행 일정 · 읽기 전용</span><h1>{trip.title}</h1><p>{dateRangeLabel(trip.start_date, trip.end_date)}</p></div><button className="trip-primary" disabled={pdfBusy} onClick={() => void download()}>{pdfBusy ? 'PDF 생성 중…' : 'PDF 다운로드'}</button></div>
+    <div className="trip-editor-heading"><div><span className="trip-eyebrow">공유 여행 일정 · 읽기 전용</span><h1>{trip.title}</h1><p>{dateRangeLabel(trip.start_date, trip.end_date)}</p></div><button className="trip-primary" type="button" disabled={pdfBusy} onClick={() => void download()}>{pdfBusy ? 'PDF 생성 중…' : 'PDF 다운로드'}</button></div>
     {error && <p className="trip-feedback error" role="alert">{error}</p>}
     <div className="trip-columns">
-      <nav className="trip-days" aria-label="여행 날짜"><h2>여행 날짜</h2><p>{dates.length}일 일정</p>{dates.map((date, index) => <button key={date} className={day === date ? 'active' : ''} onClick={() => { setDay(date); setSelectedId(null) }}><strong>{index + 1}일차</strong><span>{dateLabel(date)}</span><small>{trip.items.filter(item => item.visit_date === date).length}곳</small></button>)}</nav>
+      <nav className="trip-days" aria-label="여행 날짜"><h2>여행 날짜</h2><p>{dates.length}일 일정</p>{dates.map((date, index) => <button key={date} type="button" className={day === date ? 'active' : ''} onClick={() => { setDay(date); setSelectedId(null) }}><strong>{index + 1}일차</strong><span>{dateLabel(date)}</span><small>{trip.items.filter(item => item.visit_date === date).length}곳</small></button>)}</nav>
       <section className="trip-timeline"><div className="trip-panel-head"><h2>{dates.indexOf(day) + 1}일차 <small>{dateLabel(day)}</small></h2><span>{items.length}개 장소</span></div>
         {!items.length ? <p className="trip-empty">이 날짜에는 등록된 장소가 없습니다.</p> : <SharedTripItems items={items} selectedId={selectedId} onSelect={setSelectedId} />}
       </section>

@@ -5,8 +5,6 @@
 | 로컬 파일 | 원본·작가 |
 | --- | --- |
 | `jeju-coast.jpg` | [제주 성산일출봉 · Jake Mullins](https://unsplash.com/photos/green-volcanic-crater-towering-over-the-ocean-and-rocky-shore-4VAaVN35FQo) |
-| `busan-bridge.jpg` | [부산 해안 · Vincent Yap](https://unsplash.com/photos/bridge-and-city-skyline-in-busan-9AilqmijTj0) |
-| `gangneung-beach.jpg` | [강릉 안목해변 · A.Y.](https://unsplash.com/photos/a-sandy-beach-with-waves-coming-in-and-out-of-the-water-khTq6ZAl10M) |
 | `gyeongju-temple.jpg` | [경주 불국사 · Suzi Kim](https://unsplash.com/photos/a-roof-with-trees-and-blue-sky-PhjglKezv_A) |
 | `trip-camping.jpg` | [해안 캠핑 · Hasse Lossius](https://unsplash.com/photos/red-tent-on-a-hill-overlooking-the-ocean-at-sunset-lPGktXlm7V4) |
 | `jeju-hero-islands.jpg` | [제주 해안과 섬 · foto DIAL](https://unsplash.com/photos/islands-in-the-ocean-under-a-blue-sky-S_hAuooU0nw) |

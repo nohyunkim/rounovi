@@ -1,4 +1,4 @@
-export const API_BASE_URL = (
+const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 ).replace(/\/$/, '')
 
@@ -49,7 +49,7 @@ export interface TourismEvent extends Omit<Place, 'description' | 'usage' | 'db_
   status: 'ongoing' | 'upcoming'
 }
 
-export interface EventPage {
+interface EventPage {
   items: TourismEvent[]
   total: number
   page: number
@@ -66,9 +66,9 @@ export function requestFailureMessage(error: unknown, fallback: string): string 
   if (error instanceof ApiError) {
     if (error.status === 401) return '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.'
     if (error.status === 429) return '요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.'
-    if (error.status >= 500) return '서버나 관광정보 서비스가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요.'
+    if (error.status >= 500) return '서비스가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요.'
   }
-  if (error instanceof Error && error.name === 'TimeoutError') return '응답 시간이 초과되었습니다. 서버가 깨어나는 중일 수 있습니다. 다시 시도해 주세요.'
+  if (error instanceof Error && error.name === 'TimeoutError') return '응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.'
   if (error instanceof TypeError) return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.'
   return fallback
 }
@@ -95,7 +95,7 @@ async function getJson<T>(path: `/${string}`, signal?: AbortSignal, accessToken?
   return response.json() as Promise<T>
 }
 
-export interface PlaceFilters {
+interface PlaceFilters {
   keyword?: string
   region?: string
   category?: string
@@ -115,7 +115,6 @@ export function buildPlacesPath(filters: PlaceFilters): `/api/v1/places${string}
 
 export const listPlaces = (filters: PlaceFilters, signal?: AbortSignal) => getJson<PlacePage>(buildPlacesPath(filters), signal)
 export const getPlace = (id: string, signal?: AbortSignal) => getJson<Place>(`/api/v1/places/${encodeURIComponent(id)}`, signal)
-export const getPlaceImages = (id: string, signal?: AbortSignal) => getJson<TourismImage[]>(`/api/v1/places/${encodeURIComponent(id)}/images`, signal)
 export const listRegions = (signal?: AbortSignal) => getJson<Region[]>('/api/v1/regions', signal)
 export const listCategories = (signal?: AbortSignal) => getJson<{ code: string; name: string }[]>('/api/v1/categories', signal)
 export const getRegion = (slug: string, signal?: AbortSignal) => getJson<Region>(`/api/v1/regions/${encodeURIComponent(slug)}`, signal)

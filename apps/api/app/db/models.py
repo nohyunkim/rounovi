@@ -93,7 +93,7 @@ class Trip(Base):
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    # Supabase Auth UUID is validated by the future auth layer; no local auth.users FK.
+    # Supabase Auth UUID is validated by app.core.auth; no local auth.users FK.
     owner_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), index=True)
     region_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("regions.id", ondelete="RESTRICT"), index=True

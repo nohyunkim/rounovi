@@ -33,17 +33,11 @@ button, a { cursor: pointer; }
 .site-nav-link { display: flex; align-items: center; position: relative; color: #202227; font-size: 14px; font-weight: 650; white-space: nowrap; transition: color .18s; }
 .site-nav-link:hover, .site-nav-link.is-active { color: var(--brand); }
 .site-nav-link.is-active::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--brand); }
-.header-search, .header-account { width: 34px; height: 34px; display: grid; place-items: center; color: #161b21; border-radius: 50%; transition: background .18s; }
-.header-search { margin-left: auto; }
-.header-account { margin-left: -53px; border: 1px solid #dfe7ed; background: #f3f7fa; }
-.header-search:hover, .header-account:hover { background: #e4f1ff; }
-.header-search svg, .header-account svg { width: 20px; height: 20px; }
 .site-footer { max-width: 1280px; margin: 0 auto; padding: 38px 30px 46px; border-top: 1px solid #e9edf1; color: #7e858d; font-size: 12px; display: flex; gap: 20px; }
 .site-menu-toggle { display: none; }
-.site-nav-signout { display: none; }
 
 .explore-page { max-width: 1280px; margin: 0 auto; }
-.explore-hero { min-height: 430px; background: linear-gradient(90deg, rgba(245,251,255,.9) 0%, rgba(245,251,255,.62) 33%, rgba(245,251,255,0) 62%), url('/images/jeju-hero-islands.jpg') center 57% / cover no-repeat; display: flex; align-items: center; }
+.explore-hero { min-height: 430px; display: flex; align-items: center; }
 .explore-hero-content { width: 100%; padding: 46px 72px 42px; }
 .explore-hero h1 { margin: 0; color: #0b1621; font-size: clamp(32px, 3.35vw, 49px); line-height: 1.22; letter-spacing: -.06em; font-weight: 800; }
 .explore-hero p { margin: 17px 0 26px; color: #253545; font-size: 15px; line-height: 1.65; font-weight: 500; }
@@ -80,29 +74,10 @@ button, a { cursor: pointer; }
 .feature-banner { min-height: 190px; padding: 25px 28px; border-radius: 8px; overflow: hidden; position: relative; display: flex; color: #fff; transition: transform .2s, box-shadow .2s; }
 .feature-banner:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(24,41,61,.15); }
 .feature-banner-trip { background: linear-gradient(90deg, rgba(4,28,48,.91), rgba(3,33,57,.5) 48%, rgba(0,0,0,.03)), url('/images/trip-camping.jpg') center 57% / cover no-repeat; }
-.feature-banner-guide { background: #f2f5f7; color: #191e24; }
 .feature-banner-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .feature-banner strong { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
 .feature-banner-copy > span:nth-child(2) { margin-top: 10px; font-size: 13px; line-height: 1.55; font-weight: 500; }
 .banner-arrow { width: 29px; height: 29px; margin-top: auto; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #092235; font-size: 18px; line-height: 1; }
-.feature-banner-guide .banner-arrow { background: #fff; }
-.guide-paper { position: absolute; width: 170px; height: 190px; right: 42px; top: 24px; transform: rotate(11deg); border: 1px solid #d8d3c8; border-radius: 5px; background: repeating-linear-gradient(0deg, #f9f6ec 0, #f9f6ec 24px, #e9e2d4 25px, #f9f6ec 26px); box-shadow: 8px 8px 18px rgba(43,51,59,.12); }
-.guide-paper::before { content: ''; position: absolute; top: -7px; left: 13px; right: 13px; height: 16px; background: repeating-linear-gradient(90deg, transparent 0 15px, #9f9488 16px 18px, transparent 19px 26px); }
-.guide-paper span { position: absolute; width: 18px; height: 18px; border: 1px solid #d9d1c4; border-radius: 3px; }
-.guide-paper span:first-child { top: 56px; left: 25px; }
-.guide-paper span:nth-child(2) { top: 56px; left: 62px; }
-.guide-paper span:last-child { top: 56px; left: 99px; }
-
-.events-empty { min-height: 145px; padding: 26px 34px; border: 1px solid #e8edf2; border-radius: 8px; background: #f9fbfd; display: flex; align-items: center; gap: 22px; }
-.events-empty-mark { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 23px; }
-.events-empty strong { font-size: 16px; font-weight: 750; }
-.events-empty p { margin: 5px 0 0; color: #66727e; font-size: 13px; }
-.events-empty a { margin-left: auto; color: var(--brand); font-size: 13px; font-weight: 700; white-space: nowrap; }
-.events-empty a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.developer-check { margin-top: 50px; border-top: 1px solid #edf0f3; padding-top: 18px; color: #67727c; font-size: 13px; }
-.developer-check summary { width: fit-content; cursor: pointer; }
-.developer-check summary:hover { color: var(--brand); }
-.developer-check section { margin-top: 14px; }
 
 .image-empty { width: 100%; height: 100%; min-height: 120px; display: grid; place-items: center; padding: 18px; color: #657787; font-size: 12px; text-align: center; }
 .image-credit { display: block; margin-top: 4px; color: #7b858e; font-size: 10px; }
@@ -134,21 +109,8 @@ button, a { cursor: pointer; }
 .back-link { display: inline-block; margin-bottom: 25px; color: #566778; font-size: 13px; }
 .back-link:hover { color: var(--brand); }
 .region-heading { margin-bottom: 36px; padding: 46px; border-radius: 9px; background: var(--brand-soft); }
-.region-heading > span, .detail-tag { color: var(--brand); font-size: 12px; font-weight: 700; }
+.region-heading > span { color: var(--brand); font-size: 12px; font-weight: 700; }
 .region-heading small { color: #75828d; font-size: 11px; }
-.place-detail-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: start; }
-.place-detail-image { aspect-ratio: 1.4; overflow: hidden; border-radius: 9px; background: #e6eef5; }
-.place-detail-image img { width: 100%; height: 100%; object-fit: cover; }
-.place-detail-copy h1 { margin: 8px 0 16px; font-size: 32px; letter-spacing: -.04em; }
-.place-detail-copy p { color: #435260; font-size: 14px; line-height: 1.8; }
-.place-detail-copy dl { margin: 20px 0 0; display: flex; gap: 20px; font-size: 13px; }
-.place-detail-copy dt, .detail-usage dt { flex: none; color: #6d7a85; }
-.place-detail-copy dd, .detail-usage dd { margin: 0; overflow-wrap: anywhere; }
-.detail-usage { margin-top: 44px; padding-top: 28px; border-top: 1px solid #e7edf2; }
-.detail-usage h2 { font-size: 20px; }
-.detail-usage dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.detail-usage dl > div { display: grid; gap: 5px; font-size: 13px; }
-.source-note { margin-top: 45px; color: #7b858e; font-size: 11px; }
 .destination-card-item { min-width: 0; position: relative; }
 .favorite-button { width: 38px; height: 38px; display: inline-grid; place-items: center; border: 1px solid rgba(18, 43, 66, .12); border-radius: 50%; background: rgba(255,255,255,.96); color: #435260; box-shadow: 0 2px 8px rgba(8,42,73,.12); cursor: pointer; transition: color .16s, background .16s, transform .16s; }
 .favorite-button:hover { color: var(--brand); transform: translateY(-1px); }
@@ -157,19 +119,14 @@ button, a { cursor: pointer; }
 .favorite-button.is-favorite { color: var(--brand); }
 .card-favorite-button { position: absolute; top: 10px; right: 10px; }
 .detail-favorite-button { margin-top: 22px; }
-.detail-favorite-button::after { content: '즐겨찾기'; margin-left: 8px; font-size: 13px; font-weight: 650; }
-.header-signout { padding: 5px 8px; border: 0; background: transparent; color: #586675; font: inherit; font-size: 12px; cursor: pointer; }
-.header-signout:hover { color: var(--brand); }
 .auth-page { min-height: 70vh; padding: 56px 20px 80px; display: grid; place-items: center; }
 .auth-panel { width: min(100%, 430px); padding: 40px; border: 1px solid #e6edf2; border-radius: 9px; background: #fff; box-shadow: 0 10px 34px rgba(8,42,73,.07); text-align: center; }
-.auth-logo { display: inline-block; margin-bottom: 22px; }
 .auth-panel h1 { margin: 0; font-size: 26px; letter-spacing: -.04em; }
 .auth-panel > p { color: #66727e; font-size: 14px; line-height: 1.7; }
 .google-auth-button { width: 100%; min-height: 50px; margin-top: 18px; padding: 0 18px; display: flex; justify-content: center; align-items: center; gap: 12px; border: 1px solid #dce4eb; border-radius: 6px; background: #fff; color: #263645; font: inherit; font-weight: 650; cursor: pointer; }
 .google-auth-button:hover:not(:disabled) { background: #f6f9fc; border-color: #9eb8d1; }
-.google-auth-button:focus-visible, .auth-back-link:focus-visible, .header-signout:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.google-auth-button:focus-visible, .auth-back-link:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .google-auth-button:disabled { opacity: .55; cursor: not-allowed; }
-.auth-terms { margin-top: 20px; font-size: 11px !important; }
 .auth-notice, .auth-error { padding: 10px 12px; border-radius: 6px; background: #f4f8fc; color: #46596b !important; }
 .auth-error { background: #fff3f2; color: #9b3028 !important; }
 .auth-back-link { display: inline-block; margin-top: 14px; color: var(--brand); font-size: 13px; font-weight: 650; }
@@ -182,7 +139,6 @@ button, a { cursor: pointer; }
 .favorite-remove { flex: none; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #52616f; cursor: pointer; }
 .favorite-remove:hover { border-color: var(--brand); color: var(--brand); }
 
-/* Trip editor follows the approved white, blue, three-column layout. */
 .trip-primary { display: inline-flex; justify-content: center; align-items: center; min-height: 39px; padding: 9px 17px; border: 0; border-radius: 7px; background: var(--brand); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
 .trip-primary:disabled { opacity: .55; cursor: wait; }
 .trip-sharing { margin: -8px 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #f9fbfd; }
@@ -203,14 +159,12 @@ button, a { cursor: pointer; }
 .shared-place-image img { display: block; width: min(100%, 320px); max-height: 180px; object-fit: cover; border-radius: 6px; }
 .shared-place-image figcaption { margin-top: 4px; color: #71808e; font-size: 10px; }
 .shared-place-description { margin: 0 14px 14px 52px; color: #52616f; font-size: 12px; line-height: 1.6; }
-.my-trip-card > a strong { color: #172c3d; }
 .my-trip-card .trip-sharing-actions { align-items: flex-start; }
 .my-trip-card .trip-primary, .my-trip-card .trip-secondary { font-size: 11px; min-height: 32px; padding: 6px 8px; }
 .my-trips-section { margin-bottom: 52px; }
 .my-trip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .my-trip-card { display: grid; gap: 10px; padding: 20px; border: 1px solid #e3eaf0; border-radius: 9px; color: #172c3d; box-shadow: 0 3px 13px rgba(8,42,73,.04); }
 .my-trip-card:hover { border-color: var(--brand); }
-.my-trip-card span, .my-trip-card small { color: #64717e; font-size: 12px; }
 .trip-new { max-width: 720px; }
 .trip-new h1 { font-size: 30px; margin: 0; }
 .trip-new > p { color: #64717e; }
@@ -269,12 +223,10 @@ button, a { cursor: pointer; }
 @media (max-width: 900px) {
   .site-header-inner { gap: 34px; padding: 0 24px; }
   .site-nav { gap: 20px; }
-  .header-account { margin-left: -18px; }
   .explore-hero { min-height: 400px; }
   .explore-hero-content { padding: 40px 48px; }
   .explore-content { padding: 36px 32px 52px; }
   .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
-  .guide-paper { right: 12px; opacity: .55; }
   .catalog-page { padding: 38px 32px 60px; }
   .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -282,18 +234,14 @@ button, a { cursor: pointer; }
 @media (max-width: 600px) {
   .site-header-inner { min-height: 62px; padding: 0 20px; flex-wrap: wrap; gap: 0; }
   .site-logo { font-size: 25px; }
-  .header-search { order: 1; width: 44px; height: 44px; }
-  .header-account { order: 1; width: 44px; height: 44px; margin-left: 0; }
-  .header-signout { display: none; }
   .site-menu-toggle { order: 1; width: 44px; height: 44px; display: grid; align-content: center; justify-items: center; gap: 5px; margin-left: 2px; padding: 0; border: 0; background: transparent; }
   .site-menu-toggle span { width: 19px; height: 2px; background: #1d2b36; }
   .site-nav { width: calc(100% + 40px); min-height: 0; display: none; flex-direction: column; align-items: stretch; order: 2; gap: 0; margin: 0 -20px; padding: 8px 20px 14px; border-top: 1px solid #edf0f3; overflow: visible; }
   .site-nav.is-open { display: flex; }
   .site-nav-link { min-height: 46px; font-size: 14px; }
-  .site-nav-signout { display: block; min-height: 46px; padding: 0; border: 0; background: transparent; color: #202227; font-size: 14px; font-weight: 650; text-align: left; }
   .site-nav-link.is-active::after { right: auto; top: 12px; bottom: 12px; left: -11px; width: 2px; height: auto; }
   .site-footer { padding: 28px 20px 36px; flex-direction: column; gap: 5px; }
-  .explore-hero { min-height: 340px; align-items: flex-end; background: linear-gradient(0deg, rgba(244,250,255,.94), rgba(244,250,255,.77) 60%, rgba(244,250,255,.16)), url('/images/jeju-hero-islands.jpg') 65% 54% / cover no-repeat; }
+  .explore-hero { min-height: 340px; align-items: flex-end; }
   .explore-hero-content { padding: 22px 22px 23px; }
   .explore-hero h1 { font-size: 34px; }
   .explore-hero p { margin: 10px 0 16px; font-size: 13px; }
@@ -315,20 +263,11 @@ button, a { cursor: pointer; }
   .feature-banners { margin: 34px 0; padding-bottom: 34px; grid-template-columns: 1fr; gap: 12px; }
   .feature-banner { min-height: 165px; padding: 21px 23px; }
   .feature-banner strong { font-size: 19px; }
-  .guide-paper { right: 30px; opacity: .8; }
-  .events-empty { padding: 20px; display: grid; grid-template-columns: 45px 1fr; gap: 12px; }
-  .events-empty-mark { width: 44px; height: 44px; }
-  .events-empty a { grid-column: 2; margin: 0; }
-  .events-empty p { line-height: 1.5; }
   .catalog-page { padding: 30px 20px 50px; }
   .catalog-heading h1, .region-heading h1 { font-size: 26px; }
   .region-heading { padding: 26px; }
   .event-grid { grid-template-columns: 1fr; }
-  .place-detail-layout { grid-template-columns: 1fr; gap: 20px; }
-  .place-detail-copy h1 { font-size: 26px; }
-  .detail-usage dl { grid-template-columns: 1fr; }
   .auth-page { padding: 30px 20px 50px; }
   .auth-panel { padding: 30px 22px; }
-  .header-signout { padding: 5px; font-size: 11px; }
   .favorite-row { align-items: flex-start; }
 }
